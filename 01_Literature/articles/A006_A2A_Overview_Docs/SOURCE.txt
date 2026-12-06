@@ -1,0 +1,5 @@
+Official A2A documentation: overview and topic pages, matching release v1.0.0
+Repository: https://github.com/a2aproject/A2A  tag v1.0.0 (commit 173695755607e884aa9acf8ce4feed90e32727a1), docs/index.md and docs/topics/*.md
+Rendered: https://a2a-protocol.org/v1.0.0/
+Retrieved: 2026-11-27
+Note: the researcher's title "Overview – A2A Protocol" is taken to mean the documentation's overview pages (index, What is A2A?, Key Concepts). To confirm with the researcher.

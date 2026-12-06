@@ -1,0 +1,5 @@
+Official Model Context Protocol specification, revision 2026-07-28
+Repository: https://github.com/modelcontextprotocol/modelcontextprotocol
+Path: docs/specification/2026-07-28/  (commit bd5bc16fb0b4eee9e0a1994ffaa1d67f213865ac)
+Rendered: https://modelcontextprotocol.io/specification/2026-07-28
+Retrieved: 2026-11-27
