@@ -1,0 +1,32 @@
+## References
+
+- A2A Project (2026a). Agent2Agent (A2A) Protocol Specification, Version 1.0.0. https://a2a-protocol.org/v1.0.0/specification/. [GitHub a2aproject/A2A tag v1.0.0, commit 1736957; accessed 2026-11-27]
+- A2A Project (2026b). Agent2Agent (A2A) Protocol Documentation: Overview and Topics (v1.0.0). https://a2a-protocol.org/v1.0.0/. [GitHub a2aproject/A2A tag v1.0.0; accessed 2026-11-27]
+- Adimulam, A., Gupta, R., & Kumar, S. (2026). The Orchestration of Multi-Agent Systems: Architectures, Protocols, and Enterprise Adoption. arXiv:2601.13671.
+- Anbiaee, Z., Rabbani, M., Mirani, M., Piya, G., Opushnyev, I., Ghorbani, A., & Dadkhah, S. (2026). Security Threat Modeling for Emerging AI-Agent Protocols: A Comparative Analysis of MCP, A2A, Agora, and ANP. *Journal of Information Security and Applications*, 104645. https://doi.org/10.1016/j.jisa.2026.104645 [arXiv:2602.11327v2]
+- Anthropic (2024). Introducing the Model Context Protocol. https://www.anthropic.com/news/model-context-protocol.
+- Dobrovolskyi, I. V. (2026). Empirical Comparison of Agent Communication Protocols for Task Orchestration. arXiv:2603.22823. [Journal template of Radio Electronics, Computer Science, Control; acceptance not confirmed. Code: github.com/IvanDobrovolsky/mcp-vs-a2a-bench]
+- Ehtesham, A., Singh, A., Gupta, G. K., & Kumar, S. (2025). A Survey of Agent Interoperability Protocols: Model Context Protocol (MCP), Agent Communication Protocol (ACP), Agent-to-Agent Protocol (A2A), and Agent Network Protocol (ANP). arXiv:2505.02279.
+- Fei, X., Zheng, X., & Feng, H. (2025). MCP-Zero: Active Tool Discovery for Autonomous LLM Agents. arXiv:2506.01056.
+- Finin, T., Fritzson, R., McKay, D., & McEntire, R. (1994). KQML as an Agent Communication Language. In *Proceedings of the Third International Conference on Information and Knowledge Management (CIKM '94)*. https://doi.org/10.1145/191246.191322
+- Foundation for Intelligent Physical Agents (2002). FIPA Communicative Act Library Specification. FIPA TC Communication, Standard SC00037J. http://www.fipa.org/specs/fipa00037/SC00037J.pdf [Status date 2002/12/03]
+- Hou, X., Zhao, Y., Wang, S., & Wang, H. (2025). Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions. arXiv:2503.23278. [Version 3, October 2025]
+- Jeong, C. (2025). A Study on the MCP x A2A Framework for Enhancing Interoperability of LLM-based Autonomous Agents. arXiv:2506.01804.
+- Li, Q., & Xie, Y. (2025). From Glue-Code to Protocols: A Critical Analysis of A2A and MCP Integration for Scalable Agent Systems. arXiv:2505.03864.
+- Liao, C. C., Liao, D., & Gadiraju, S. S. (2025). AgentMaster: A Multi-Agent Conversational Framework Using A2A and MCP Protocols for Multimodal Information Retrieval and Analysis. In *Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing: System Demonstrations*, pp. 52–72. [arXiv:2507.21105]
+- Lotfi, A., Rahman, M. M., Karim, I., & Bertino, E. (2026). A2ABREAK: Systematic Security Analysis of the A2A Protocol. In *42nd IEEE Annual Computer Security Applications Conference (ACSAC '26)*. [Accepted; arXiv:2609.10871v3]
+- Lumer, E., Nizar, F., Gulati, A., Basavaraju, P. H., & Subbiah, V. K. (2025). Tool-to-Agent Retrieval: Bridging Tools and Agents for Scalable LLM Multi-Agent Systems. arXiv:2511.01854.
+- Mayfield, J., Labrou, Y., & Finin, T. (1996). Evaluation of KQML as an Agent Communication Language. In Wooldridge, M., Müller, J. P., Tambe, M. (Eds.), *Intelligent Agents II: Agent Theories, Architectures, and Languages (ATAL '95)*, pp. 347–360. Springer. https://doi.org/10.1007/3540608052_77
+- Model Context Protocol Project (2026). Model Context Protocol Specification (Revision 2026-07-28). https://modelcontextprotocol.io/specification/2026-07-28. [GitHub modelcontextprotocol/modelcontextprotocol, commit bd5bc16; accessed 2026-11-27]
+- Pacioni, E., Calvaresi, D., Coman, A. C., Jaggi, I., Crocetti, V., Manzo, G., & Schumacher, M. (2026). EREBOTS 4.0: A framework for conversational assistants with A2A agents and MCP tools. arXiv:2610.36221.
+- Predoaia, I., Vu, T. M., Barmpis, K., Kolovos, D., & García-Domínguez, A. (2026). A Comparative Study of MCP and A2A for Inter-Agent Coordination in LLM-Based Systems. arXiv:2607.23884.
+- Qu, C., Dai, S., Wei, X., Cai, H., Wang, S., Yin, D., Xu, J., & Wen, J. R. (2025). Tool Learning with Large Language Models: A Survey. *Frontiers of Computer Science*, 198343. https://doi.org/10.1007/s11704-024-40678-2
+- Song, X., Wang, Z., Wu, S., Shi, T., & Ai, L. (2025). Gradientsys: A Multi-Agent LLM Scheduler with ReAct Orchestration. arXiv:2507.06520.
+- Surapaneni, R., Jha, M., Vakoc, M., & Segal, T. (2025). Announcing the Agent2Agent Protocol (A2A). Google Developers Blog. https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/
+- Wang, J., Zhao, S., Liu, J., Wang, H., Li, W., Qin, B., & Liu, T. (2026). Orchestrating Intelligence: Confidence-Aware Routing for Efficient Multi-Agent Collaboration across Multi-Scale Models. arXiv:2601.04861.
+- Xu, H., Li, C., Ma, X., Ou, X., Zhang, Z. et al. (2026). The Evolution of Tool Use in LLM Agents: From Single-Tool Call to Multi-Tool Orchestration. arXiv:2603.22862.
+- Yang, Y., Chai, H., Song, Y., Qi, S., Wen, M., Li, N., Liao, J., Hu, H., Lin, J., Chang, G., Liu, W., Wen, Y., Yu, Y., & Zhang, W. (2025). A Survey of AI Agent Protocols. arXiv:2504.16736.
+- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. In *International Conference on Learning Representations (ICLR)*. [arXiv:2210.03629v3]
+- Yue, Y., Zhang, G., Liu, B., Wan, G., Wang, K., Cheng, D., & Qi, Y. (2025). MasRouter: Learning to Route LLMs for Multi-Agent Systems. arXiv:2502.11133.
+- Zhang, W., Zeng, L., Xiao, Y., Li, Y., Cui, C., Zhao, Y., Hu, R., Liu, Y., Zhou, Y., & An, B. (2025). AgentOrchestra: Orchestrating Multi-Agent Intelligence with the Tool-Environment-Agent (TEA) Protocol. arXiv:2506.12508. [Version 6, May 2026]
+- Zheng, Y., Chen, Z., Li, H., & Li, B. (2026). GatewayBench: Unified Capability and Security Evaluation Platform for MCP Gateways. arXiv:2610.23449.

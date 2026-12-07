@@ -1,0 +1,11 @@
+config,tier,error,mismatch,no_json
+C1,complex,9,28,8
+C1,medium,1,10,10
+C1,simple,1,0,11
+C2,complex,1,40,0
+C2,medium,0,18,0
+C2-H,complex,0,44,0
+C2-H,medium,0,19,4
+C2-H,simple,0,0,2
+C3,complex,5,40,0
+C3,medium,1,29,0

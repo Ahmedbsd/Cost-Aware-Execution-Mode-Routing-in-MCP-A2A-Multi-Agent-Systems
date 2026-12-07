@@ -1,0 +1,26 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.7, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\PC\Desktop\agentic protocols\NEW work\MCP-A2A-Research\05_Implementation\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\PC\Desktop\agentic protocols\NEW work\MCP-A2A-Research\05_Implementation
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 14 items
+
+tests/test_c1_pipeline.py::test_toolbox_discovery_and_calls_are_counted PASSED [  7%]
+tests/test_c1_pipeline.py::test_react_agent_stops_at_max_steps PASSED    [ 14%]
+tests/test_c1_pipeline.py::test_c1_end_to_end_with_scripted_llm PASSED   [ 21%]
+tests/test_c1_pipeline.py::test_c1_wrong_answer_is_scored_as_failure PASSED [ 28%]
+tests/test_dataset_and_evaluator.py::test_dataset_shape PASSED           [ 35%]
+tests/test_dataset_and_evaluator.py::test_task_sets_sizes_and_disjoint PASSED [ 42%]
+tests/test_dataset_and_evaluator.py::test_ground_truth_is_reproducible PASSED [ 50%]
+tests/test_dataset_and_evaluator.py::test_ground_truth_spot_checks PASSED [ 57%]
+tests/test_dataset_and_evaluator.py::test_extract_last_json PASSED       [ 64%]
+tests/test_dataset_and_evaluator.py::test_match_rules PASSED             [ 71%]
+tests/test_dataset_and_evaluator.py::test_evaluate PASSED                [ 78%]
+tests/test_gemini_adapter.py::test_gemini_parse_tool_call_and_usage PASSED [ 85%]
+tests/test_gemini_adapter.py::test_gemini_requires_pinned_model PASSED   [ 92%]
+tests/test_gemini_adapter.py::test_gemini_429_retry_wait_is_recorded_not_counted PASSED [100%]
+
+============================= 14 passed in 3.61s ==============================

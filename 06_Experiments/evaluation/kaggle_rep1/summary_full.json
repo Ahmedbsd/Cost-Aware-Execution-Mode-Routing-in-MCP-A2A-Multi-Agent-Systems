@@ -1,0 +1,90 @@
+[
+ {
+  "file": "06_Experiments/raw_results/C2/20261203T213502_rep1_61fda3.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 27,
+  "errors": 1,
+  "mean_latency_s": 84.2,
+  "by_tier": {
+   "complex": "2/15",
+   "medium": "10/15",
+   "simple": "15/15"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/C3/20261203T235024_rep1_6620c5.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 19,
+  "errors": 4,
+  "mean_latency_s": 92.3,
+  "by_tier": {
+   "complex": "0/15",
+   "medium": "4/15",
+   "simple": "15/15"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/_calibration/C3-calib-M2/20261203T201158_calibration_44eddc.jsonl",
+  "n": 5,
+  "model": "qwen2.5:14b",
+  "success": 4,
+  "errors": 0,
+  "mean_latency_s": 15.3,
+  "by_tier": {
+   "simple": "4/5"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/_calibration/C3-calib-M3/20261203T201314_calibration_857373.jsonl",
+  "n": 10,
+  "model": "qwen2.5:14b",
+  "success": 4,
+  "errors": 1,
+  "mean_latency_s": 154.0,
+  "by_tier": {
+   "complex": "0/5",
+   "medium": "4/5"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/_calibration/C3-calib-M1/20261203T194728_calibration_3fb2a5.jsonl",
+  "n": 15,
+  "model": "qwen2.5:14b",
+  "success": 7,
+  "errors": 1,
+  "mean_latency_s": 98.0,
+  "by_tier": {
+   "complex": "0/5",
+   "medium": "2/5",
+   "simple": "5/5"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/C2-H/20261203T223812_rep1_039c57.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 21,
+  "errors": 0,
+  "mean_latency_s": 96.2,
+  "by_tier": {
+   "complex": "0/15",
+   "medium": "7/15",
+   "simple": "14/15"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/C1/20261203T203857_rep1_22bff2.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 21,
+  "errors": 3,
+  "mean_latency_s": 74.7,
+  "by_tier": {
+   "complex": "0/15",
+   "medium": "9/15",
+   "simple": "12/15"
+  }
+ }
+]

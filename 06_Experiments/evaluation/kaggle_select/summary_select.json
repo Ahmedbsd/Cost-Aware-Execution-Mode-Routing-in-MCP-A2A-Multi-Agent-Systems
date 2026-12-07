@@ -1,0 +1,50 @@
+[
+ {
+  "file": "06_Experiments/raw_results/_smoke/C1/20261203T122719_select_qwen2.5-7b_b56ff3.jsonl",
+  "n": 15,
+  "model": "qwen2.5:7b",
+  "success": 6,
+  "errors": 0,
+  "mean_latency_s": 29.3,
+  "by_tier": {
+   "complex": "0/5",
+   "medium": "2/5",
+   "simple": "4/5"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/_smoke/C1/20261203T123555_select_qwen2.5-14b_3a6d7c.jsonl",
+  "n": 15,
+  "model": "qwen2.5:14b",
+  "success": 8,
+  "errors": 2,
+  "mean_latency_s": 68.4,
+  "by_tier": {
+   "complex": "0/5",
+   "medium": "4/5",
+   "simple": "4/5"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/_smoke/C2-H/20261203T125314_smoke_c43372.jsonl",
+  "n": 3,
+  "model": "qwen2.5:7b",
+  "success": 3,
+  "errors": 0,
+  "mean_latency_s": 3.3,
+  "by_tier": {
+   "simple": "3/3"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/_smoke/C2/20261203T125302_smoke_c832a7.jsonl",
+  "n": 3,
+  "model": "qwen2.5:7b",
+  "success": 3,
+  "errors": 0,
+  "mean_latency_s": 3.1,
+  "by_tier": {
+   "simple": "3/3"
+  }
+ }
+]

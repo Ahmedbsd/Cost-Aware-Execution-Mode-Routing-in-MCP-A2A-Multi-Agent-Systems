@@ -1,0 +1,380 @@
+[     0.0s] stage=full models=['qwen2.5:14b'] reps=[1]
+[     0.0s] $ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+[     0.1s] $ curl -sSfI https://ollama.com >/dev/null
+
+[     0.4s] $ python3 --version
+Python 3.13.16
+
+[     0.4s] $ (apt-get install -y -qq zstd >/dev/null 2>&1 || true) && curl -fsSL https://ollama.com/install.sh | sh
+###########                                      50.8%
+#####################################                                     51.4%
+#####################################                                     52.2%
+######################################                                    53.1%
+######################################                                    54.0%
+#######################################                                   54.9%
+########################################                                  55.8%
+########################################                                  56.8%
+#########################################                                 57.8%
+##########################################                                58.8%
+###########################################                               59.8%
+###########################################                               60.9%
+############################################                              61.9%
+#############################################                             63.0%
+##############################################                            64.1%
+##############################################                            65.3%
+###############################################                           66.4%
+################################################                          67.7%
+#################################################                         68.9%
+##################################################                        70.1%
+###################################################                       71.9%
+####################################################                      72.5%
+####################################################                      73.6%
+#####################################################                     74.2%
+#####################################################                     74.8%
+######################################################                    75.4%
+#######################################################                   76.8%
+########################################################                  78.7%
+#########################################################                 79.9%
+#########################################################                 80.5%
+##########################################################                81.9%
+############################################################              83.4%
+#############################################################             84.9%
+#############################################################             86.1%
+##############################################################            87.2%
+###############################################################           88.3%
+################################################################          89.4%
+#################################################################         90.5%
+#################################################################         91.7%
+##################################################################        92.8%
+###################################################################       93.6%
+###################################################################       94.3%
+####################################################################      95.5%
+#####################################################################     96.8%
+######################################################################    98.0%
+#######################################################################   99.9%
+######################################################################## 100.0%
+>>> Creating ollama user...
+>>> Adding ollama user to video group...
+>>> Adding current user to ollama group...
+>>> Creating ollama systemd service...
+>>> The Ollama API is now available at 127.0.0.1:11434.
+>>> Install complete. Run "ollama" from the command line.
+
+[    34.5s] $ ollama --version
+ollama version is 0.40.19
+
+[    34.6s] $ python3 -m pip install -q uv && python3 -m uv venv --python 3.11 /tmp/venv && python3 -m uv pip install -q --python /tmp/venv/bin/python -r /kaggle/working/MCP-A2A-Research/05_Implementation/requirements.txt
+warning: The `--system` flag has no effect, `uv venv` always ignores virtual environments when finding a Python interpreter; did you mean `--no-managed-python`?
+Downloading cpython-3.11.18-linux-x86_64-gnu (download) (29.4MiB)
+ Downloaded cpython-3.11.18-linux-x86_64-gnu (download)
+Using CPython 3.11.18
+Creating virtual environment at: /tmp/venv
+Activate with: source /tmp/venv/bin/activate
+
+[    43.3s] $ /tmp/venv/bin/python -m pytest -q
+...............................                                          [100%]
+31 passed in 7.27s
+
+[    54.9s] $ python3 -m uv pip freeze --python /tmp/venv/bin/python > /kaggle/working/pip_freeze.txt
+Using Python 3.11.18 environment at: /tmp/venv
+
+[    55.0s] $ ollama pull qwen2.5:14b
+837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠦ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠧ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠇ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠏ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[1Gpulling manifest [K
+pulling 2049f5674b1e: 100% ▕██████████████████▏ 9.0 GB                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling db59b814cab7: 100% ▕██████████████████▏  488 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+success [K[?25h[?2026l
+
+[   128.9s] $ /tmp/venv/bin/python -m config_3_adaptive_orchestration.calibrate 
+P Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+Tool 'get_glossary_term' failed: "Error executing tool get_glossary_term: Unknown term 'Operations budget remaining'. Known terms: reorder level, gross margin, purchase order, price review."
+Tool 'get_glossary_term' failed: "Error executing tool get_glossary_term: Unknown term 'Reorder quantity'. Known terms: reorder level, gross margin, purchase order, price review."
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+Tool 'get_glossary_term' failed: "Error executing tool get_glossary_term: Unknown term 'Unit cost'. Known terms: reorder level, gross margin, purchase order, price review."
+Tool 'get_glossary_term' failed: "Error executing tool get_glossary_term: Unknown term 'Official rate table'. Known terms: reorder level, gross margin, purchase order, price review."
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8204/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8202/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8202/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8203/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8203/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8203/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+
+[  3217.9s] config_3_adaptive_orchestration.calibrate  model=qwen2.5:14b rc=0 took=3089s
+[  3217.9s] $ /tmp/venv/bin/python -m config_1_mcp_only.c1 --split test --reps 1 --label rep1
+P/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8101/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8101/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8101/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8101/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8101/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8101/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8101/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+Tool 'compute_margin' failed: 'Error executing tool compute_margin: revenue must be positive'
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+Tool 'compute_margin' failed: 'Error executing tool compute_margin: revenue must be positive'
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+
+[  6583.0s] config_1_mcp_only.c1 --split test --reps 1 --label rep1 model=qwen2.5:14b rc=0 took=3365s
+[  6583.0s] $ /tmp/venv/bin/python -m config_2_static_orchestration.c2 --split test --reps 1 --label rep1
+.0.1:8204/.well-known/agent-card.json "HTTP/1.1 200 OK"
+Successfully fetched agent card data from http://127.0.0.1:8204/.well-known/agent-card.json: {'name': 'PolicyAgent', 'description': 'NorthStar Retail PolicyAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8204/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'knowledge', 'name': 'PolicyAgent', 'description': 'Company policies and business definitions: reorder, gross margin, supplier payments, price review, regional bonus, restock budget.', 'tags': ['knowledge']}]}
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8204/ "HTTP/1.1 200 OK"
+HTTP Request: GET http://127.0.0.1:8202/.well-known/agent-card.json "HTTP/1.1 200 OK"
+Successfully fetched agent card data from http://127.0.0.1:8202/.well-known/agent-card.json: {'name': 'InventoryAgent', 'description': 'NorthStar Retail InventoryAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8202/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'inventory', 'name': 'InventoryAgent', 'description': 'Warehouse stock per product, reorder levels, low-stock lists and suppliers.', 'tags': ['inventory']}]}
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8202/ "HTTP/1.1 200 OK"
+HTTP Request: GET http://127.0.0.1:8203/.well-known/agent-card.json "HTTP/1.1 200 OK"
+Successfully fetched agent card data from http://127.0.0.1:8203/.well-known/agent-card.json: {'name': 'FinanceAgent', 'description': 'NorthStar Retail FinanceAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8203/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'finance', 'name': 'FinanceAgent', 'description': 'Unit costs (USD), currency conversion (USD, EUR, GBP), gross margin computation and department budgets (EUR).', 'tags': ['finance']}]}
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8203/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+
+[ 10372.9s] config_2_static_orchestration.c2 --split test --reps 1 --label rep1 model=qwen2.5:14b rc=0 took=3790s
+[ 10372.9s] $ /tmp/venv/bin/python -m config_2_static_orchestration.c2h --split test --reps 1 --label rep1
+'1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'knowledge', 'name': 'PolicyAgent', 'description': 'Company policies and business definitions: reorder, gross margin, supplier payments, price review, regional bonus, restock budget.', 'tags': ['knowledge']}]}
+HTTP Request: GET http://127.0.0.1:8202/.well-known/agent-card.json "HTTP/1.1 200 OK"
+HTTP Request: GET http://127.0.0.1:8203/.well-known/agent-card.json "HTTP/1.1 200 OK"
+Successfully fetched agent card data from http://127.0.0.1:8202/.well-known/agent-card.json: {'name': 'InventoryAgent', 'description': 'NorthStar Retail InventoryAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8202/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'inventory', 'name': 'InventoryAgent', 'description': 'Warehouse stock per product, reorder levels, low-stock lists and suppliers.', 'tags': ['inventory']}]}
+Successfully fetched agent card data from http://127.0.0.1:8203/.well-known/agent-card.json: {'name': 'FinanceAgent', 'description': 'NorthStar Retail FinanceAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8203/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'finance', 'name': 'FinanceAgent', 'description': 'Unit costs (USD), currency conversion (USD, EUR, GBP), gross margin computation and department budgets (EUR).', 'tags': ['finance']}]}
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8204/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8202/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8203/ "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+
+[ 14704.6s] config_2_static_orchestration.c2h --split test --reps 1 --label rep1 model=qwen2.5:14b rc=0 took=4332s
+[ 14704.6s] $ /tmp/venv/bin/python -m config_3_adaptive_orchestration.c3 --split test --reps 1 --label rep1
+7.0.0.1:8104/mcp "HTTP/1.1 200 OK"
+HTTP Request: GET http://127.0.0.1:8201/.well-known/agent-card.json "HTTP/1.1 200 OK"
+Successfully fetched agent card data from http://127.0.0.1:8201/.well-known/agent-card.json: {'name': 'SalesAgent', 'description': 'NorthStar Retail SalesAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8201/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'sales', 'name': 'SalesAgent', 'description': 'Sales figures: product list, units sold and revenue (USD) per product, month and region; top products.', 'tags': ['sales']}]}
+HTTP Request: GET http://127.0.0.1:8202/.well-known/agent-card.json "HTTP/1.1 200 OK"
+Successfully fetched agent card data from http://127.0.0.1:8202/.well-known/agent-card.json: {'name': 'InventoryAgent', 'description': 'NorthStar Retail InventoryAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8202/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'inventory', 'name': 'InventoryAgent', 'description': 'Warehouse stock per product, reorder levels, low-stock lists and suppliers.', 'tags': ['inventory']}]}
+HTTP Request: GET http://127.0.0.1:8203/.well-known/agent-card.json "HTTP/1.1 200 OK"
+Successfully fetched agent card data from http://127.0.0.1:8203/.well-known/agent-card.json: {'name': 'FinanceAgent', 'description': 'NorthStar Retail FinanceAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8203/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'finance', 'name': 'FinanceAgent', 'description': 'Unit costs (USD), currency conversion (USD, EUR, GBP), gross margin computation and department budgets (EUR).', 'tags': ['finance']}]}
+HTTP Request: GET http://127.0.0.1:8204/.well-known/agent-card.json "HTTP/1.1 200 OK"
+Successfully fetched agent card data from http://127.0.0.1:8204/.well-known/agent-card.json: {'name': 'PolicyAgent', 'description': 'NorthStar Retail PolicyAgent', 'supportedInterfaces': [{'url': 'http://127.0.0.1:8204/', 'protocolBinding': 'JSONRPC', 'protocolVersion': '1.0'}], 'version': '1.0', 'capabilities': {'streaming': False}, 'defaultInputModes': ['text/plain'], 'defaultOutputModes': ['text/plain', 'application/json'], 'skills': [{'id': 'knowledge', 'name': 'PolicyAgent', 'description': 'Company policies and business definitions: reorder, gross margin, supplier payments, price review, regional bonus, restock budget.', 'tags': ['knowledge']}]}
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8102/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8103/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+StreamableHTTP session manager shutting down
+
+[ 18861.1s] config_3_adaptive_orchestration.c3 --split test --reps 1 --label rep1 model=qwen2.5:14b rc=0 took=4157s
+[ 18861.1s] {"file": "06_Experiments/raw_results/C2/20261203T213502_rep1_61fda3.jsonl", "n": 45, "model": "qwen2.5:14b", "success": 27, "errors": 1, "mean_latency_s": 84.2, "by_tier": {"complex": "2/15", "medium": "10/15", "simple": "15/15"}}
+[ 18861.1s] {"file": "06_Experiments/raw_results/C3/20261203T235024_rep1_6620c5.jsonl", "n": 45, "model": "qwen2.5:14b", "success": 19, "errors": 4, "mean_latency_s": 92.3, "by_tier": {"complex": "0/15", "medium": "4/15", "simple": "15/15"}}
+[ 18861.1s] {"file": "06_Experiments/raw_results/_calibration/C3-calib-M2/20261203T201158_calibration_44eddc.jsonl", "n": 5, "model": "qwen2.5:14b", "success": 4, "errors": 0, "mean_latency_s": 15.3, "by_tier": {"simple": "4/5"}}
+[ 18861.1s] {"file": "06_Experiments/raw_results/_calibration/C3-calib-M3/20261203T201314_calibration_857373.jsonl", "n": 10, "model": "qwen2.5:14b", "success": 4, "errors": 1, "mean_latency_s": 154.0, "by_tier": {"complex": "0/5", "medium": "4/5"}}
+[ 18861.1s] {"file": "06_Experiments/raw_results/_calibration/C3-calib-M1/20261203T194728_calibration_3fb2a5.jsonl", "n": 15, "model": "qwen2.5:14b", "success": 7, "errors": 1, "mean_latency_s": 98.0, "by_tier": {"complex": "0/5", "medium": "2/5", "simple": "5/5"}}
+[ 18861.1s] {"file": "06_Experiments/raw_results/C2-H/20261203T223812_rep1_039c57.jsonl", "n": 45, "model": "qwen2.5:14b", "success": 21, "errors": 0, "mean_latency_s": 96.2, "by_tier": {"complex": "0/15", "medium": "7/15", "simple": "14/15"}}
+[ 18861.1s] {"file": "06_Experiments/raw_results/C1/20261203T203857_rep1_22bff2.jsonl", "n": 45, "model": "qwen2.5:14b", "success": 21, "errors": 3, "mean_latency_s": 74.7, "by_tier": {"complex": "0/15", "medium": "9/15", "simple": "12/15"}}
+[ 18861.1s] DONE

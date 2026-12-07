@@ -1,0 +1,28 @@
+[
+ {
+  "file": "06_Experiments/raw_results/C3/20261204T020931_rep3_4947b8.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 20,
+  "errors": 1,
+  "mean_latency_s": 83.8,
+  "by_tier": {
+   "complex": "0/15",
+   "medium": "5/15",
+   "simple": "15/15"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/C3/20261204T010455_rep2_e6a057.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 21,
+  "errors": 1,
+  "mean_latency_s": 86.1,
+  "by_tier": {
+   "complex": "0/15",
+   "medium": "6/15",
+   "simple": "15/15"
+  }
+ }
+]

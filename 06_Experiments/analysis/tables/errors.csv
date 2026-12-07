@@ -1,0 +1,4 @@
+config,ollama_repeat_abort,timeout
+C1,8,3
+C2,0,1
+C3,1,5

@@ -1,0 +1,41 @@
+[
+ {
+  "file": "06_Experiments/raw_results/C1/20261203T223713_rep2_12c441.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 17,
+  "errors": 3,
+  "mean_latency_s": 65.3,
+  "by_tier": {
+   "complex": "0/15",
+   "medium": "7/15",
+   "simple": "10/15"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/C2/20261203T204756_rep2_f2eb94.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 27,
+  "errors": 0,
+  "mean_latency_s": 68.2,
+  "by_tier": {
+   "complex": "2/15",
+   "medium": "10/15",
+   "simple": "15/15"
+  }
+ },
+ {
+  "file": "06_Experiments/raw_results/C2-H/20261203T213908_rep2_767871.jsonl",
+  "n": 45,
+  "model": "qwen2.5:14b",
+  "success": 21,
+  "errors": 0,
+  "mean_latency_s": 77.4,
+  "by_tier": {
+   "complex": "1/15",
+   "medium": "6/15",
+   "simple": "14/15"
+  }
+ }
+]

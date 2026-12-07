@@ -1,0 +1,43 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.7, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\PC\Desktop\agentic protocols\NEW work\MCP-A2A-Research\05_Implementation\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\PC\Desktop\agentic protocols\NEW work\MCP-A2A-Research\05_Implementation
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 31 items
+
+tests/test_c1_pipeline.py::test_toolbox_discovery_and_calls_are_counted PASSED [  3%]
+tests/test_c1_pipeline.py::test_react_agent_stops_at_max_steps PASSED    [  6%]
+tests/test_c1_pipeline.py::test_c1_end_to_end_with_scripted_llm PASSED   [  9%]
+tests/test_c1_pipeline.py::test_c1_wrong_answer_is_scored_as_failure PASSED [ 12%]
+tests/test_c1_pipeline.py::test_agent_prunes_duplicate_and_excess_tool_calls PASSED [ 16%]
+tests/test_c1_pipeline.py::test_agent_stops_cooperatively_when_budget_exhausted PASSED [ 19%]
+tests/test_c2_pipeline.py::test_static_rules PASSED                      [ 22%]
+tests/test_c2_pipeline.py::test_agent_cards_and_delegation_metrics PASSED [ 25%]
+tests/test_c2_pipeline.py::test_c2_m2_single_delegation_end_to_end PASSED [ 29%]
+tests/test_c2_pipeline.py::test_c2_m3_pipeline_end_to_end PASSED         [ 32%]
+tests/test_c3_pipeline.py::test_capability_index_ranks_relevant_server PASSED [ 35%]
+tests/test_c3_pipeline.py::test_profile_parsing_and_levels PASSED        [ 38%]
+tests/test_c3_pipeline.py::test_estimator_fit_and_predict PASSED         [ 41%]
+tests/test_c3_pipeline.py::test_c2h_keyword_heuristic PASSED             [ 45%]
+tests/test_c3_pipeline.py::test_c3_fast_path_simple_task PASSED          [ 48%]
+tests/test_c3_pipeline.py::test_c3_full_path_m3_dag PASSED               [ 51%]
+tests/test_c3_pipeline.py::test_c3_escalates_when_answer_incomplete PASSED [ 54%]
+tests/test_c3_pipeline.py::test_calibration_produces_estimator PASSED    [ 58%]
+tests/test_dataset_and_evaluator.py::test_dataset_shape PASSED           [ 61%]
+tests/test_dataset_and_evaluator.py::test_task_sets_sizes_and_disjoint PASSED [ 64%]
+tests/test_dataset_and_evaluator.py::test_ground_truth_is_reproducible PASSED [ 67%]
+tests/test_dataset_and_evaluator.py::test_ground_truth_spot_checks PASSED [ 70%]
+tests/test_dataset_and_evaluator.py::test_extract_last_json PASSED       [ 74%]
+tests/test_dataset_and_evaluator.py::test_match_rules PASSED             [ 77%]
+tests/test_dataset_and_evaluator.py::test_evaluate PASSED                [ 80%]
+tests/test_failure_handling.py::test_specialist_crash_is_reported_not_hung PASSED [ 83%]
+tests/test_failure_handling.py::test_daily_quota_stops_benchmark_and_marks_invalid PASSED [ 87%]
+tests/test_failure_handling.py::test_gemini_daily_quota_raises_immediately PASSED [ 90%]
+tests/test_gemini_adapter.py::test_gemini_parse_tool_call_and_usage PASSED [ 93%]
+tests/test_gemini_adapter.py::test_gemini_requires_pinned_model PASSED   [ 96%]
+tests/test_gemini_adapter.py::test_gemini_429_retry_wait_is_recorded_not_counted PASSED [100%]
+
+============================= 31 passed in 21.25s =============================

@@ -1,0 +1,8 @@
+tier,route_path,route_mode,runs,successes
+complex,full,M1,37,0
+complex,full,M3,8,0
+medium,fast,M1,9,0
+medium,full,M1,36,15
+simple,fast,M1,24,24
+simple,full,M1,12,12
+simple,full,M2,9,9

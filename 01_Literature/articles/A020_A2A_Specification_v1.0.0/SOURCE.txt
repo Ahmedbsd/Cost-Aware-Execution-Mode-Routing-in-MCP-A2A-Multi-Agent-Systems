@@ -1,5 +1,0 @@
-Official Agent2Agent (A2A) Protocol specification, release v1.0.0 (a v1.0.1 tag also exists, and v1.1.0-rc is in progress)
-Repository: https://github.com/a2aproject/A2A  tag v1.0.0 (commit 173695755607e884aa9acf8ce4feed90e32727a1)
-Path: docs/specification.md
-Rendered: https://a2a-protocol.org/v1.0.0/specification/
-Retrieved: 2026-11-27

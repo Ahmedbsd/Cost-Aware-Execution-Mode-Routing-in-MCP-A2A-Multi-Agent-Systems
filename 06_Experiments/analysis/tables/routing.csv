@@ -1,0 +1,14 @@
+config,tier,route_mode,runs,successes
+C2,complex,M3,45,4
+C2,medium,M3,45,27
+C2,simple,M2,45,45
+C2-H,complex,M3,45,1
+C2-H,medium,M1,24,13
+C2-H,medium,M3,21,9
+C2-H,simple,M1,24,22
+C2-H,simple,M3,21,21
+C3,complex,M1,37,0
+C3,complex,M3,8,0
+C3,medium,M1,45,15
+C3,simple,M1,36,36
+C3,simple,M2,9,9

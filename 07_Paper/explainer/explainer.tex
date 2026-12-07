@@ -1,0 +1,353 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=1.8cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amssymb}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{accent}{HTML}{1D4ED8}
+\definecolor{soft}{HTML}{EFF4FF}
+\definecolor{mcp}{HTML}{0F766E}
+\definecolor{a2a}{HTML}{C2410C}
+\definecolor{grey}{HTML}{6B7280}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=14pt}
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{8pt}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{6pt}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\newcommand{\plain}[1]{\par\smallskip\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{In plain words:} #1}}\par\smallskip}
+\tikzset{
+  box/.style={draw, rounded corners=3pt, align=center, fill=white, inner sep=4pt, font=\small},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title
+{\LARGE\bfseries\color{accent} The MCP + A2A Project, Explained Simply}\\[2pt]
+{\large Choosing how an AI agent should handle each task: do it itself, ask one helper, or ask a team}\\[-4pt]
+{\color{grey}\rule{\linewidth}{0.6pt}}
+
+\section{The project in one minute}
+AI agents today can do two things to get work done:
+\begin{itemize}
+  \item \textbf{use tools} (read a database, call an API), through a standard called \textbf{\color{mcp}MCP} (Model Context Protocol);
+  \item \textbf{ask other agents} for help, through a standard called \textbf{\color{a2a}A2A} (Agent-to-Agent protocol).
+\end{itemize}
+When a system uses both, a "boss" agent (the \emph{orchestrator}) must decide for every task: \emph{do it myself with tools}, \emph{give it to one specialist}, or \emph{split it across several specialists}. Nobody had properly tested how to make this choice. We built a full system, wrote four different decision strategies, ran them on the same 45 business questions (540 runs in total), and measured which one works best and at what cost.
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 12mm]
+\node[box, minimum width=22mm] (task) {A task\\(a question)};
+\node[box, right=of task, minimum width=34mm, fill=soft] (orch) {\textbf{Orchestrator}\\(the boss agent)\\decides how to work};
+\node[box, above right=2mm and 20mm of orch, minimum width=30mm] (tools) {\textbf{Tools}\\sales, stock, finance,\\company rules};
+\node[box, below right=2mm and 20mm of orch, minimum width=30mm] (agents) {\textbf{Specialist agents}\\Sales, Inventory,\\Finance, Policy};
+\draw[arr] (task) -- (orch);
+\draw[arr, mcp] (orch) -- node[lab, sloped, above]{\color{mcp}MCP: use a tool} (tools);
+\draw[arr, a2a] (orch) -- node[lab, sloped, below]{\color{a2a}A2A: ask an agent} (agents);
+\draw[arr, mcp] (agents.east) to[out=0,in=0,looseness=1.4] node[lab, right]{\color{mcp}agents also use tools (MCP)} (tools.east);
+\end{tikzpicture}
+\end{center}
+
+\plain{MCP is how an agent \emph{uses a tool}. A2A is how an agent \emph{talks to another agent}. Our question is: when both are possible, which way of working gives the best answers for the lowest cost?}
+
+% ------------------------------------------------------------------ articles
+\section{The articles we used (30 sources)}
+Each source in two lines: what it is and why it mattered for us.
+
+\renewcommand{\arraystretch}{1.12}
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{1.1cm}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\color{accent}\textbf{A. History of agent communication}}\\
+A001 & \textbf{KQML (Finin et al., 1994).} One of the first languages for agents to exchange messages (ask, tell, reply). Shows that "agents talking to agents" is an old idea.\\
+A002 & \textbf{Evaluation of KQML (Mayfield et al., 1996).} Checks KQML against what a good agent language needs and points out its weaknesses. Lessons still valid for new protocols.\\
+A003 & \textbf{FIPA Communicative Acts (2002).} A standard list of message types (inform, request, agree…) with precise meaning. The ancestor of today's agent protocols.\\
+\midrule
+\multicolumn{2}{@{}l}{\color{accent}\textbf{B. The two protocols (official sources)}}\\
+A023 & \textbf{Introducing MCP (Anthropic, 2024).} Announces MCP: one open standard to plug AI applications into tools and data. Why MCP exists.\\
+A019 & \textbf{MCP specification (2026-07-28).} The official rules of MCP: how to list tools and call them. The exact version our code follows.\\
+A021 & \textbf{Announcing A2A (Google, 2025).} Launches A2A so agents from different companies can work together; presents it as a complement to MCP.\\
+A020 & \textbf{A2A specification v1.0.0.} The official rules of A2A: Agent Cards (an agent's "CV"), tasks and messages. The exact version our code follows.\\
+A006 & \textbf{A2A documentation v1.0.0.} The official guide that explains A2A concepts in simpler words, including how A2A and MCP fit together.\\
+\bottomrule
+\end{tabularx}}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{1.1cm}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\color{accent}\textbf{C. Surveys and studies of the protocols}}\\
+A005 & \textbf{Survey of interoperability protocols (Ehtesham et al., 2025).} Compares MCP, ACP, A2A and ANP and suggests using MCP for tools first, then the others.\\
+A022 & \textbf{Survey of AI agent protocols (Yang et al., 2025).} Classifies all agent protocols and compares them. Helped us place MCP and A2A on the map.\\
+A007 & \textbf{MCP vs A2A for coordination (Predoaia et al., 2026).} Builds the same system with both: A2A needs more steps and more code but handles long conversations.\\
+A017 & \textbf{MCP landscape and security (Hou et al., 2025).} Explains how MCP works and its security risks, e.g.\ a tool description can trick the model.\\
+A008 & \textbf{Security of agent protocols (Anbiaee et al., 2026).} Threat analysis of MCP, A2A and others; shows tool choice can be manipulated by order and wording.\\
+A024 & \textbf{A2ABREAK (Lotfi et al., 2026).} Security analysis of A2A: what an agent claims about its skills is not verified.\\
+A025 & \textbf{GatewayBench (Zheng et al., 2026).} Tests MCP gateways: giving a model many tools at once makes token use explode.\\
+\midrule
+\multicolumn{2}{@{}l}{\color{accent}\textbf{D. How LLMs use tools}}\\
+A012 & \textbf{ReAct (Yao et al., 2023).} The model alternates "think" and "act" (call a tool) until it can answer. Every agent in our code works this way.\\
+A011 & \textbf{Tool learning survey (Qu et al., 2025).} Overview of how LLMs choose, call and use tools. Background for our tool-calling agents.\\
+A018 & \textbf{Evolution of tool use (Xu et al., 2026).} From one tool call to orchestrating many tools; lists open problems, including when to delegate.\\
+A035 & \textbf{MCP-Zero (Fei et al., 2025).} The agent asks for the tools it needs instead of receiving all of them; saves up to 98\% of tokens.\\
+\bottomrule
+\end{tabularx}}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{1.1cm}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\color{accent}\textbf{E. Systems that combine MCP and A2A (closest work)}}\\
+A030 & \textbf{MCP vs A2A benchmark (Dobrovolskyi, 2026).} \emph{Closest to us.} Tools-only was faster on simple questions, a team of agents cheaper on complex ones; a keyword router picked between them.\\
+A026 & \textbf{AgentMaster (Liao et al., 2025).} Agents talk A2A, tools via MCP; simple questions go to tools, complex ones to a team. Admits wrong classifications, never measured.\\
+A027 & \textbf{EREBOTS 4.0 (Pacioni et al., 2026).} An LLM decides to call 0, 1 or several agents; the authors say this routing "is not yet measured".\\
+A029 & \textbf{MCP × A2A framework (Jeong, 2025).} A layered design with a fixed step-by-step workflow (stock analysis example); no measurements.\\
+A028 & \textbf{From glue code to protocols (Li \& Xie, 2025).} Critical analysis of combining A2A and MCP: three ways to connect them and the risks.\\
+\midrule
+\multicolumn{2}{@{}l}{\color{accent}\textbf{F. Orchestration and routing}}\\
+A031 & \textbf{Orchestration of multi-agent systems (Adimulam et al., 2026).} Survey of how a central "control plane" decides who does what.\\
+A032 & \textbf{Tool-to-Agent Retrieval (Lumer et al., 2025).} Puts tools and agents in one searchable index. We copied this idea for our router.\\
+A033 & \textbf{Gradientsys (Song et al., 2025).} An LLM scheduler that runs tools in parallel and knows their cost; better accuracy at lower cost.\\
+A034 & \textbf{OI-MAS (Wang et al., 2026).} A trained router choosing agent roles and model sizes; up to 79\% cheaper with better accuracy.\\
+A036 & \textbf{MasRouter (Yue et al., 2025).} Learns how agents should collaborate by maximising "quality minus cost". Our scoring rule comes from this idea.\\
+A037 & \textbf{AgentOrchestra (Zhang et al., 2025).} A boss agent with a new protocol (TEA); its authors list "smarter routing" as future work.\\
+\bottomrule
+\end{tabularx}}
+
+% ------------------------------------------------------------------ problem
+\section{The problem and the research question}
+\textbf{The problem.} The MCP and A2A standards say \emph{how} to call a tool or an agent, but not \emph{when} to do which. Existing systems either use a fixed plan, a keyword rule, or an LLM guess, and nobody measured how good these choices are. The closest study (A030) used a simple keyword rule, and in its tests every method always got the right answer, so it could only compare speed and cost, not quality.
+
+\textbf{The research question.}
+\begin{center}
+\colorbox{soft}{\parbox{0.93\linewidth}{\itshape Does a smart, cost-aware "router" that chooses per task between (M1) using tools directly, (M2) asking one specialist, or (M3) coordinating several specialists, give a better quality-for-cost result than simpler strategies?}}
+\end{center}
+
+\textbf{The three ways of working (execution modes):}
+\begin{center}
+\begin{tikzpicture}[scale=0.95, every node/.style={transform shape}]
+% M1
+\node[box, fill=soft] (b1) at (0,0) {Boss};
+\node[box] (t1) at (0,-1.5) {Tools};
+\draw[arr, mcp] (b1) -- (t1);
+\node[font=\bfseries] at (0,0.9) {M1: do it yourself};
+\node[font=\scriptsize, align=center, grey] at (0,-2.4) {fast, no helpers,\\but sees all 16 tools};
+% M2
+\node[box, fill=soft] (b2) at (5,0) {Boss};
+\node[box] (a2) at (5,-1.3) {Specialist};
+\node[box] (t2) at (5,-2.4) {Tools};
+\draw[arr, a2a] (b2) -- (a2); \draw[arr, mcp] (a2) -- (t2);
+\node[font=\bfseries] at (5,0.9) {M2: ask one specialist};
+\node[font=\scriptsize, align=center, grey] at (5,-3.2) {the specialist only\\sees its own 4 tools};
+% M3
+\node[box, fill=soft] (b3) at (11,0) {Boss};
+\node[box] (s1) at (8.7,-1.3) {Specialist 1};
+\node[box] (s2) at (11,-1.3) {Specialist 2};
+\node[box] (s3) at (13.3,-1.3) {Specialist 3};
+\node[box] (sy) at (11,-2.5) {Boss combines the answers};
+\foreach \s in {s1,s2,s3} {\draw[arr, a2a] (b3) -- (\s); \draw[arr] (\s) -- (sy);}
+\node[font=\bfseries] at (11,0.9) {M3: coordinate a team};
+\node[font=\scriptsize, align=center, grey] at (11,-3.2) {for questions that need several skills};
+\end{tikzpicture}
+\end{center}
+
+\textbf{What we expected (hypotheses), in short:} H1 tools-only is faster on simple tasks and the team is cheaper on complex ones (like A030); H2 a keyword rule gets fooled by questions that \emph{sound} simple; \textbf{H3 (main) the smart router gives the best quality-for-cost}; H4 the router's thinking time makes it slower on simple tasks; H5 teams solve multi-skill questions better.
+
+% ------------------------------------------------------------------ experiment design
+\section{The experiment: what we compared and how it works}
+We built \textbf{four strategies} (configurations). Everything else is identical for all four: same AI model, same tools, same specialists, same questions, same time limit. Only the \emph{decision strategy} changes.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X l@{}}
+\toprule
+Config & How it decides & Modes it uses\\
+\midrule
+C1 MCP-only & Never delegates. One agent with all 16 tools does everything. & M1\\
+C2 Static & A fixed keyword table: "stock" → Inventory agent, "cost" → Finance agent… One match → that specialist; several → all of them one after another, in a fixed order. & M2, M3\\
+C2-H Heuristic & Copy of A030's rule: if the question names 2 products or says "compare", "total", "policy"… it is "complex" → team in parallel; otherwise → tools directly. & M1, M3\\
+C3 CAEM-Router & \textbf{Our smart router} (below): looks at the task, estimates success and cost of each mode, picks the best. & M1, M2, M3\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{How the smart router (C3) works:}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 7mm, font=\small]
+\node[box] (q) {Task};
+\node[box, right=of q, text width=26mm] (f) {\textbf{1} Search which tools/agents match the words};
+\node[draw, diamond, aspect=2, align=center, right=of f, fill=soft, font=\scriptsize, inner sep=1pt] (s) {Clearly one\\skill only?};
+\node[box, right=10mm of s, text width=24mm] (m1) {Use tools directly (M1), no extra thinking};
+\node[box, below=9mm of f, text width=26mm] (p) {\textbf{2} Ask the AI for a plan: sub-steps and their order};
+\node[box, right=of p, text width=30mm] (sc) {\textbf{3} Score each mode:\\chance of success\\minus $\lambda\times$ cost};
+\node[box, right=of sc, text width=22mm] (r) {\textbf{4} Run the best mode};
+\node[box, right=of r, text width=26mm] (ok) {\textbf{5} Answer complete?\\if not: retry once with another mode};
+\draw[arr] (q) -- (f); \draw[arr] (f) -- (s);
+\draw[arr] (s) -- node[lab, above]{yes} (m1);
+\draw[arr] (s.south) -- node[lab, right]{no} ++(0,-0.45) -| (p.north);
+\draw[arr] (p) -- (sc); \draw[arr] (sc) -- (r); \draw[arr] (r) -- (ok);
+\draw[arr] (m1.south) -- (m1.south |- r.north);
+\end{tikzpicture}
+\end{center}
+The "chance of success" and "cost" of each mode are learned beforehand on \textbf{15 practice questions} (calibration) that are never used in the final test. $\lambda=0.3$ says how much we care about cost compared with success.
+
+\plain{C1 always does it alone, C2 follows a fixed recipe, C2-H uses keywords, and C3 "thinks" about each task and weighs quality against cost.}
+
+% ------------------------------------------------------------------ implementation
+\section{The implementation: the code and how it works}
+Everything is written in \textbf{Python}, using the \textbf{official MCP and A2A libraries}, so the system really "speaks" both standards over the network (on one machine).
+
+\begin{center}
+\begin{tikzpicture}[font=\small, node distance=4mm and 5mm]
+\node[box, text width=40mm, fill=soft] (common) {\textbf{common/} (shared by all)\\MCP servers \& 16 tools\\4 A2A specialists\\agent loop (ReAct)\\LLM connection (Ollama)\\runner, evaluator, logger};
+\node[box, right=8mm of common, yshift=12mm, text width=52mm] (c1) {\textbf{config\_1\_mcp\_only}\\c1.py};
+\node[box, below=2mm of c1, text width=52mm] (c2) {\textbf{config\_2\_static\_orchestration}\\c2.py, c2h.py};
+\node[box, below=2mm of c2, text width=52mm] (c3) {\textbf{config\_3\_adaptive\_orchestration}\\index, estimator, router, calibration};
+\node[box, right=8mm of c2, text width=30mm] (res) {\textbf{Results}\\one line per run (JSONL): answer, success, time, tokens, calls};
+\draw[arr] (common) -- (c1.west); \draw[arr] (common) -- (c2.west); \draw[arr] (common) -- (c3.west);
+\draw[arr] (c1.east) -- (res); \draw[arr] (c2.east) -- (res); \draw[arr] (c3.east) -- (res);
+\end{tikzpicture}
+\end{center}
+
+\textbf{The shared parts (used by every configuration):}
+\begin{itemize}
+\item \textbf{4 MCP tool servers} (\emph{sales, inventory, finance, knowledge}), 4 tools each, e.g.\ \texttt{get\_sales}, \texttt{get\_stock}, \texttt{get\_unit\_cost}, \texttt{get\_policy}. They answer from the company data.
+\item \textbf{4 A2A specialist agents} (Sales, Inventory, Finance, Policy). Each has an Agent Card (its "CV") and can only use its own 4 tools.
+\item \textbf{The agent loop (ReAct):} the AI thinks, calls tools, reads the results, and repeats (max 12 steps) until it writes the final answer. Safety rules: duplicate tool calls are removed, max 8 calls per step, and a time limit.
+\item \textbf{The runner and evaluator:} the runner gives each question to a configuration and records everything; the evaluator compares the answer with the correct answer (numbers within 1\%).
+\end{itemize}
+
+\textbf{Each configuration in a few words:}
+\begin{itemize}
+\item \textbf{C1 (\texttt{c1.py}):} opens a connection to all 4 MCP servers and runs the agent loop with all 16 tools.
+\item \textbf{C2 (\texttt{c2.py}):} reads the question, matches keywords against a table, and sends the question by A2A to the matched specialist(s), one after another; a final AI call writes the combined answer.
+\item \textbf{C2-H (\texttt{c2h.py}):} a few lines of keyword rules decide "simple" (tools) or "complex" (specialists in parallel).
+\item \textbf{C3 (\texttt{c3.py} + helpers):} \texttt{capability\_index.py} searches tools and agents by keywords (BM25); \texttt{estimator.py} predicts success and cost per mode; \texttt{c3.py} makes the decision and runs the plan; \texttt{calibrate.py} learns the estimates from the 15 practice questions.
+\end{itemize}
+The code is checked by \textbf{27 automatic tests} that use a fake, scripted AI, so the plumbing is verified without any real model.
+
+% ------------------------------------------------------------------ data + kaggle
+\section{The experiment: data and how we ran it on Kaggle}
+\subsection*{The data (synthetic company "NorthStar Retail")}
+We generated a fake but realistic company with a fixed random seed, so everybody gets exactly the same data:
+\begin{itemize}
+\item 20 products, sales for 3 regions over 6 months (360 rows), stock in 2 warehouses (40 rows), 5 suppliers;
+\item unit costs, currency rates (USD → EUR), department budgets, and \textbf{6 company rules} (e.g.\ reorder policy, supplier payment policy).
+\end{itemize}
+\textbf{60 questions} with the \textbf{correct answer computed by code} (never by an AI): 45 for the test and 15 for practice (calibration).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+{\small\begin{tabularx}{\linewidth}{@{}l X c@{}}
+\toprule
+Level & Example question & Skills needed\\
+\midrule
+Simple (15) & "What is the unit cost in USD of product P07?" & 1\\
+Medium (15) & "What was the gross margin percentage of product P08 in 2026-06, according to the company's gross margin definition?" (needs sales + costs + a rule) & 2\\
+Complex (15) & "For P10 and P01: which must be reordered under the reorder policy, and what is the total cost in EUR, following the supplier payment policy?" & 3--4\\
+\bottomrule
+\end{tabularx}}
+\end{center}
+6 test questions are "tricky": they \emph{sound} simple ("Should we restock P15? If yes, how many units?" or "Can we afford to restock P12, P01 and P03?") but need several skills.
+
+\subsection*{How we ran it on a free Kaggle GPU}
+A laptop CPU was far too slow for a good AI model, so we used Kaggle's free GPUs (2 × NVIDIA T4). The AI model is \textbf{Qwen 2.5 (14 billion parameters)}, run with \textbf{Ollama}. It was chosen by a fixed rule on the practice questions (it scored 8/15, against 6/15 for the 7B version).
+
+\begin{center}
+\begin{tikzpicture}[font=\small, node distance=5mm]
+\node[box, text width=24mm] (k1) {\textbf{1 Laptop}\\pack code + data into one script};
+\node[box, right=of k1, text width=22mm] (k2) {\textbf{2 Send}\\\texttt{kaggle kernels push}};
+\node[box, right=of k2, text width=40mm, fill=soft] (k3) {\textbf{3 Kaggle GPU machine}\\install Ollama + model, start MCP servers and agents, run tests, run the configurations};
+\node[box, right=of k3, text width=24mm] (k4) {\textbf{4 Download}\\result files back to the laptop};
+\node[box, below=6mm of k3, text width=40mm] (k5) {\textbf{5 Analysis script}\\tables, statistics, charts};
+\draw[arr] (k1) -- (k2); \draw[arr] (k2) -- (k3); \draw[arr] (k3) -- (k4); \draw[arr] (k4) |- (k5);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item \textbf{Size:} 45 questions × 4 configurations × 3 repetitions = \textbf{540 runs}, plus 30 calibration runs.
+\item \textbf{Why 4 jobs:} Kaggle stops a job after 12 hours and allows only 2 GPU jobs at once, so we split the work (job 1 = calibration + repetition 1; then repetitions 2 and 3). Each run is independent, so this split does not change the results.
+\item \textbf{Fair conditions:} temperature 0 (the AI is as consistent as possible), same seed, 300 seconds max per question.
+\end{itemize}
+
+% ------------------------------------------------------------------ results
+\section{The results and what they mean}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Config & \textbf{Success} & Simple & Medium & Complex & Avg.\ time & Tokens per task\\
+\midrule
+C1 MCP-only & 42\% & 73\% & 53\% & 0\% & 70 s & 7,363\\
+\textbf{C2 Static} & \textbf{56\%} & 100\% & 60\% & 9\% & 78 s & 6,889\\
+C2-H Heuristic & 49\% & 96\% & 49\% & 2\% & 88 s & 7,592\\
+C3 Smart router & 44\% & 100\% & 33\% & 0\% & 87 s & \textbf{6,251}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=0.78\linewidth]{../figures/fig1_success_by_tier.png}
+\end{center}
+
+\textbf{What it means:}
+\begin{enumerate}
+\item \textbf{The simple fixed strategy (C2) won.} It had the most correct answers and was the cheapest per correct answer. Our smart router (C3) did \emph{not} beat it. So our main hypothesis (H3) is \textbf{not confirmed}. With only 45 questions, none of the differences is statistically certain.
+\item \textbf{Why the smart router lost:} it learned from only 15 practice questions. It saw that teamwork (M3) is slow and expensive, but the practice data could not show clearly that teamwork also gets more right answers. So, to save cost, it chose "do it yourself" (M1) for almost all medium and complex questions, exactly where teamwork helped (33\% vs 60\% for C2 on medium questions).
+\item \textbf{Giving one agent all 16 tools hurts.} C1 failed 12 simple questions, and 11 of those failures were not wrong numbers: the agent simply forgot to give its final answer in the required format. Specialists with only 4 tools did not have this problem (96--100\% on simple questions).
+\item \textbf{The earlier finding (A030) did not repeat.} Here, tools-only was not faster or cheaper on simple tasks. It used fewer tokens on complex tasks only because it gave up and failed them.
+\item \textbf{Complex questions were too hard for this model} with every strategy (at most 9\%). The model's ability, not the strategy, was the limit there.
+\item \textbf{Good point for the router:} it used the fewest tokens and was the most consistent (same result in all 3 repetitions for 43 of 45 questions).
+\end{enumerate}
+\plain{A smart router is only as smart as the data it learned from. With too little practice data, it played it safe on cost and lost on quality. A simple "always ask the right specialist" rule worked better.}
+
+% ------------------------------------------------------------------ limitations
+\section{Limitations (what could make our conclusions weaker)}
+\begin{itemize}
+\item \textbf{One model, one company, one type of machine.} A stronger model (or another domain) could change the ranking.
+\item \textbf{Small numbers:} 45 questions × 3 repetitions can only reveal big differences; "no significant difference" does not mean "equal".
+\item \textbf{Small calibration} (15 practice questions, 30 runs) and the cost weight ($\lambda=0.3$) was fixed in advance, not tuned.
+\item \textbf{Fake data:} reproducible and exact, but maybe less messy than real business data.
+\item \textbf{Everything on one machine:} no real network delays, so asking agents looks cheaper than it would be in reality.
+\item \textbf{No real money cost:} the model is free and self-hosted, so cost is measured in tokens and GPU time, not dollars.
+\item \textbf{Not done:} checking the router against the "perfect choice" for every question, testing other $\lambda$ values, and two planned variants (C1 with fewer tools, an LLM-only router), because of limited GPU time.
+\end{itemize}
+
+% ------------------------------------------------------------------ questions
+\section{10 questions a teacher might ask (with short answers)}
+\begin{enumerate}[leftmargin=16pt, itemsep=3pt]
+\item \textbf{What is new in your work, if routing between MCP and A2A already exists (A030, A026)?}\\
+The idea is not new. What is new is the \emph{test}: a full standard MCP + A2A system (agents that use MCP inside), a cost-aware router compared with 3 other strategies, and questions where the strategies can differ in correctness, not only in speed.
+\item \textbf{Why did your own router lose?}\\
+It learned success chances from too few practice runs (4--6 per group). The cost penalty was bigger than the small success difference it saw, so it avoided teamwork where teamwork was needed. The logged scores show this clearly.
+\item \textbf{Are the differences between the strategies real?}\\
+Not statistically proven: after correction for multiple comparisons (Bonferroni), no success difference is significant. The best one, C2 vs C1 (+14 points), has p = 0.03 before and 0.17 after correction.
+\item \textbf{Why did you use synthetic data?}\\
+So that the correct answer can be computed exactly by code, everyone can reproduce it, and the data never changes between runs. The price is less realism.
+\item \textbf{Why Qwen 2.5 14B and not GPT-4 or Gemini?}\\
+Budget and quotas: the free Gemini tier stopped after a few dozen requests. A free GPU on Kaggle could run a 14B open model. We chose it by a rule fixed in advance on practice questions only.
+\item \textbf{How did you make the comparison fair?}\\
+Same model, settings, tools, tool descriptions, specialists, agent loop, questions and time limit for all four. Only the decision strategy changes. The test questions were never used to tune anything.
+\item \textbf{How do you measure cost without prices?}\\
+By tokens (amount of text the model reads and writes), number of tool and agent calls, and GPU seconds per correct answer.
+\item \textbf{Why did "do it yourself" (C1) fail simple questions?}\\
+With all 16 tools in its context, the model often forgot to write the final answer in the required JSON format (11 of its 12 failures). Specialists with 4 tools did not.
+\item \textbf{What does A2A add compared with MCP alone?}\\
+It lets specialists work with a small, focused set of tools and in parallel, and they can be built by other teams. The cost is extra messages and coordination time.
+\item \textbf{What would you do next?}\\
+Calibrate the router on many more practice questions, try several $\lambda$ values, use a stronger model, measure how often the router picks the best possible mode, and run the agents on real separate machines.
+\end{enumerate}
+
+\end{document}

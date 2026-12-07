@@ -1,0 +1,1141 @@
+\documentclass[sigconf,nonacm,screen]{acmart}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\graphicspath{{../figures/}}
+\setlength{\emergencystretch}{3em}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\-\do\.}\makeatother
+\Urlmuskip=0mu plus 1mu
+\renewcommand{\arraystretch}{1.1}
+\begin{document}
+\title{Cost-Aware Execution-Mode Routing in MCP + A2A Multi-Agent Systems: An Empirical Comparison of Static, Heuristic and Adaptive Orchestration}
+\author{Ahmed Amine Boussaoudi}
+\affiliation{\institution{Faculty of Sciences Semlalia, Cadi Ayyad University}\city{Marrakech}\country{Morocco}}
+\author{Atimad Bel Caid}
+\affiliation{\institution{Faculty of Sciences Semlalia, Cadi Ayyad University}\city{Marrakech}\country{Morocco}}
+\renewcommand{\shortauthors}{Boussaoudi and Bel Caid}
+\begin{abstract}
+The Model Context Protocol (MCP) standardises how LLM agents call tools, and the Agent2Agent protocol (A2A) standardises how agents delegate tasks to one another. A system that combines them must decide, for each task, whether the orchestrator should call MCP tools directly, delegate the task to one A2A specialist, or coordinate several specialists. Neither protocol specifies this decision.
+
+We study the decision empirically. We built a standards-based stack (MCP revision 2026-07-28, A2A v1.0.0, official SDKs) in which four A2A specialists use the same MCP tool servers that the orchestrator can call directly. On this stack we compared four orchestration policies:
+
+\begin{itemize}
+\tightlist
+\item
+  an MCP-only single agent;
+\item
+  a static rule-based orchestrator;
+\item
+  a keyword-complexity heuristic replicating prior work;
+\item
+  CAEM-Router, a cost-aware adaptive router. It combines joint tool--skill retrieval, a fast path for simple tasks, an LLM task profile with a sub-goal dependency graph, and a calibrated success-minus-cost selection rule.
+\end{itemize}
+
+The benchmark is a synthetic retail domain with 45 test tasks in three complexity tiers. Ground truth is computed by code. We ran it three times per configuration with an open 14B model (qwen2.5:14b), for 540 runs in total.
+
+The static orchestrator achieved the highest task success (56.3 \%), followed by the heuristic (48.9 \%), the adaptive router (44.4 \%) and MCP-only (42.2 \%). No pairwise difference in success was significant after Bonferroni correction. The adaptive router used the fewest tokens per task, but it was the most expensive per successful task in GPU time. Its logged decision scores show why: success estimates from a small calibration set could not offset a cost penalty favouring direct MCP execution, so it rarely coordinated agents where coordination helped. Contrary to earlier findings, direct MCP execution was not faster or cheaper on simple tasks; giving one agent all 16 tools mainly caused format failures. Complex tasks remained largely unsolved by every configuration.
+
+We release the harness, data, raw traces and analysis to support replication with stronger models.
+
+\end{abstract}
+\begin{CCSXML}
+<ccs2012>
+<concept><concept_id>10010147.10010178.10010219</concept_id><concept_desc>Computing methodologies~Distributed artificial intelligence</concept_desc><concept_significance>500</concept_significance></concept>
+<concept><concept_id>10010147.10010178.10010179</concept_id><concept_desc>Computing methodologies~Natural language processing</concept_desc><concept_significance>300</concept_significance></concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Computing methodologies~Distributed artificial intelligence}
+\ccsdesc[300]{Computing methodologies~Natural language processing}
+\keywords{Model Context Protocol, Agent2Agent, multi-agent systems, LLM agents, orchestration, routing, tool use, empirical evaluation}
+\maketitle
+\section{Introduction}
+
+Large language model (LLM) agents increasingly act through two kinds of interface: \emph{tools}, which an agent calls to read data or perform actions, and \emph{other agents}, to which it hands over part of a task. Two open protocols now standardise these interfaces. The Model Context Protocol (MCP) connects an AI application to external tools, data and prompts exposed by servers \citep{A023_anthropic2024mcp, A019_mcpspec2026}. The Agent2Agent protocol (A2A) lets independent, opaque agents discover each other through Agent Cards and delegate stateful tasks to one another \citep{A021_surapaneni2025a2a, A020_a2aspec2026}. The two protocols are described as complementary. The A2A specification itself sketches a layering in which an A2A server agent ``might use MCP'' to carry out the task it receives \citep{A020_a2aspec2026}, and this pattern has become the common reference model for integrations \citep{A028_li2025glue}.
+
+Combining the protocols, however, creates a decision that neither specification addresses. When a task arrives, an orchestrator that is both an MCP host and an A2A client can (M1) call MCP tools itself, (M2) delegate the whole task to one specialist agent over A2A, or (M3) decompose the task and coordinate several specialists. Both specifications leave this selection policy to the host or client \citep{A019_mcpspec2026, A020_a2aspec2026, A005_ehtesham2025survey}. The choice is consequential. In the only controlled runtime comparison we found, direct MCP execution was about twice as fast as A2A delegation on simple queries (8.9 s vs 19.8 s), whereas a multi-agent A2A design used 3.1\ensuremath{\times} fewer tokens and cost 39 \% less on complex queries \citep{A030_dobrovolskyi2026empirical}. Single-context designs also grow expensive as tools are added: tokens per turn rose from 8.3k to 233.3k in one gateway study \citep{A025_zheng2026gatewaybench}. Delegation, in turn, adds discovery, task-creation and state-tracking overhead \citep{A007_predoaia2026comparative, A030_dobrovolskyi2026empirical}.
+
+Existing systems make this decision in one of three ways. Some fix it in advance as a workflow \citep{A029_jeong2025mcpa2a, A007_predoaia2026comparative}. Some use keyword rules on the query text \citep{A030_dobrovolskyi2026empirical}. Others use LLM-based or unspecified complexity assessment whose accuracy is not reported \citep{A026_liao2025agentmaster, A027_pacioni2026erebots}. Cost-aware adaptive routers do exist in the wider multi-agent literature, but they select roles, model sizes or collaboration structures among LLM agents that the router fully controls. They do not route across a protocol boundary between direct tool calls and opaque remote agents \citep{A034_wang2026oimas, A036_yue2025masrouter, A033_song2025gradientsys}. A recent benchmark explicitly names adaptive routing around the MCP/A2A crossover as future work \citep{A030_dobrovolskyi2026empirical}.
+
+This paper studies that decision empirically. We ask:
+
+\begin{quote}
+\textbf{RQ.} To what extent does a cost-aware adaptive routing policy, which selects per task between direct MCP tool execution, single-agent A2A delegation and multi-agent A2A coordination, improve the success--cost trade-off compared with (a) an MCP-only single agent, (b) a static rule-based orchestrator and (c) a complexity-heuristic router, in a standards-based MCP + A2A system?
+\end{quote}
+
+To answer it, we designed CAEM-Router (Cost-Aware Execution-Mode Router). It combines established ingredients: joint retrieval over tool descriptions and agent skills \citep{A032_lumer2025tooltoagent}, a cheap fast path for simple tasks, an LLM task profile with a sub-goal dependency graph, and a calibrated utility-minus-cost selection rule in the style of \citep{A036_yue2025masrouter, A034_wang2026oimas}. We then compared it with three baselines on a purpose-built benchmark in a full MCP + A2A stack, in which the A2A specialists themselves use MCP tools.
+
+\textbf{Contributions.} We do not claim that adaptive routing, MCP + A2A integration or joint tool/agent selection are new; each exists in prior work (Section 3). Our contributions are empirical and practical:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{A controlled comparison of four orchestration policies} in a standards-based stack (MCP revision 2026-07-28, A2A v1.0.0, official SDKs): MCP-only (C1), static rule-based A2A orchestration (C2), an A030-style keyword heuristic (C2-H) and the cost-aware adaptive router (C3). The comparison covers 540 measured runs and reports task success, latency, tokens, LLM calls, MCP calls and A2A calls under identical conditions.
+\item
+  \textbf{A benchmark in which execution modes can differ in success, not only in cost.} It contains 45 test and 15 calibration tasks over a synthetic retail domain, in three complexity tiers, including tasks whose wording hides their complexity. Ground truth is computed by code. This addresses a limitation of the earlier benchmark, in which every configuration succeeded on every task \citep{A030_dobrovolskyi2026empirical}.
+\item
+  \textbf{A negative, diagnosable result for adaptive routing.} With an open 14-billion-parameter model, the cost-aware router did not outperform the static baseline: 44.4 \% vs 56.3 \% task success, a difference that is not significant after correction. The router's logged decision scores show why. A cost penalty calibrated on a small sample outweighed the small estimated success advantage of multi-agent coordination, so the router chose direct MCP execution for most multi-capability tasks.
+\item
+  \textbf{A reproducible artefact:} code, frozen data, task generator, raw JSONL traces, analysis script and the cloud-execution scripts used to run the benchmark on free GPU hardware.
+\end{enumerate}
+
+The rest of the paper is organised as follows. Section 2 summarises the two protocols. Section 3 reviews related work on MCP + A2A integration and multi-agent routing. Section 4 states the problem, research questions and hypotheses. Section 5 describes CAEM-Router and the system architecture. Section 6 details the experimental methodology. Section 7 reports the results, Section 8 discusses them, Section 9 examines threats to validity, and Section 10 concludes.
+
+\section{Background: MCP and A2A}
+
+This section summarises only the protocol features that the study relies on. Detailed comparisons are available in the protocol surveys \citep{A005_ehtesham2025survey, A022_yang2025survey} and in a comparative study of the two protocols for inter-agent coordination \citep{A007_predoaia2026comparative}. Agent communication languages have a much longer history, from KQML \citep{A001_finin1994, A002_mayfield1996} to the FIPA communicative acts \citep{A003_fipa2002cal}, but the present work concerns the two protocols now used for LLM agents.
+
+\subsection{Model Context Protocol (MCP)}
+
+MCP connects an AI application, the \emph{host}, to \emph{servers} that expose tools, resources and prompt templates, using JSON-RPC 2.0 messages \citep{A019_mcpspec2026}. It was introduced to replace one-off integrations with a single standard, so that a tool written once as a server can be used by any host \citep{A023_anthropic2024mcp, A017_hou2025mcp}. A client obtains tool descriptions (name, description, input schema) with \texttt{tools/list} and invokes a tool with \texttt{tools/call}. Tool execution errors are returned to the model as results flagged with \texttt{isError}, so that it can correct itself \citep{A019_mcpspec2026}.
+
+The revision used in this study (2026-07-28) is \textbf{stateless}: there is no initialisation handshake, each request carries its protocol metadata, and capability discovery uses \nolinkurl{server/discover}. Only clients send requests. When a server needs client input, it uses the Multi Round-Trip Request pattern \citep{A019_mcpspec2026}. The standard transports are stdio and Streamable HTTP \citep{A019_mcpspec2026}. The tool-learning literature that MCP standardises (tool selection, calling and response handling) is surveyed in \citep{A011_qu2024toollearning, A018_xu2026evolution}. Its typical agent loop interleaves reasoning steps with tool calls, as in ReAct \citep{A012_yao2023react}.
+
+\subsection{Agent2Agent protocol (A2A)}
+
+A2A lets independent agents discover one another and collaborate as peers, whatever framework built them \citep{A020_a2aspec2026}. It was announced in April 2025 \citep{A021_surapaneni2025a2a} and reached version 1.0.0 in 2026 \citep{A020_a2aspec2026, A006_a2adocs2026}. Three concepts matter here:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Agent Card.} A JSON self-description served at a well-known URL. It lists the agent's identity, supported interfaces and capabilities, and its \emph{skills} (name, description, tags, examples) \citep{A020_a2aspec2026}.
+\item
+  \textbf{Task.} A stateful unit of work with a server-generated identifier and a lifecycle. The lifecycle includes interrupted states such as \texttt{input-required}, which let a client continue the same task over several turns \citep{A020_a2aspec2026}.
+\item
+  \textbf{Opacity.} A remote agent does not reveal its internal tools, memory, plans or model \citep{A020_a2aspec2026}.
+\end{itemize}
+
+A client delegates work with \texttt{SendMessage} (or its streaming variant). It receives results as messages or artifacts made of text and data parts, and can follow progress by polling, streaming or push notifications. The operations are defined independently of the transport binding (JSON-RPC 2.0, gRPC or HTTP+JSON) \citep{A020_a2aspec2026}.
+
+\subsection{Why the combination raises a routing problem}
+
+The two protocols are complementary rather than competing. MCP standardises the \emph{agent--tool} edge, and A2A the \emph{agent--agent} edge \citep{A005_ehtesham2025survey, A028_li2025glue}. The integration pattern observed in practice, called ``A2A agent utilising MCP internally'' by Li and Xie \citep{A028_li2025glue}, places an A2A orchestrator in front of specialists that each reach their tools through MCP \citep{A026_liao2025agentmaster, A027_pacioni2026erebots, A029_jeong2025mcpa2a}.
+
+In such a system the same capability (for example, reading sales data) can be reached in two ways. The orchestrator can call the MCP tool directly, or it can ask an A2A specialist that owns the tool. The protocols leave the choice between these paths to the host or client \citep{A019_mcpspec2026, A020_a2aspec2026}. The paths differ systematically:
+
+\begin{itemize}
+\tightlist
+\item
+  Direct tool calls avoid discovery and delegation overhead, but accumulate every tool schema and result in one context \citep{A030_dobrovolskyi2026empirical, A025_zheng2026gatewaybench}.
+\item
+  Delegation isolates contexts and allows parallelism, but adds protocol stages and an opaque remote cost \citep{A007_predoaia2026comparative, A030_dobrovolskyi2026empirical}.
+\end{itemize}
+
+This is the decision our router makes.
+
+\section{Related Work}
+
+The literature reviewed here was gathered with a targeted search rather than a systematic one: arXiv and web searches, snowballing from reference lists, and a novelty check of works cited by the closest papers. Statements in this section report what the cited authors state or measured. Our own interpretations are marked as such.
+
+\subsection{Systems that integrate MCP and A2A}
+
+\textbf{AgentMaster} builds a hierarchical multi-agent framework in which agents talk A2A to each other and each agent is integrated with MCP. Both protocols are self-implemented rather than built on the official SDKs \citep{A026_liao2025agentmaster}. A complexity assessment sends simple queries directly to an MCP client and complex ones to multi-agent coordination. The authors report misclassification of query complexity as a limitation but do not quantify it. Their evaluation measures semantic answer quality on 23 questions and reports no efficiency metrics \citep{A026_liao2025agentmaster}.
+
+\textbf{EREBOTS 4.0} uses the official SDKs in a star topology: only the orchestrator is an A2A client, and each specialist runs a bounded MCP tool loop \citep{A027_pacioni2026erebots}. An LLM routing prompt over Agent Card skills chooses, per turn, to answer directly or to call one specialist or \emph{k} specialists in parallel. The authors state that ``routing and the decision to ask the user depend on the model, and their success rates are not yet measured'' \citep{A027_pacioni2026erebots}.
+
+\textbf{Jeong's MCP \ensuremath{\times} A2A framework} gives a five-layer reference architecture. Its case study uses a predefined workflow in which the orchestrator calls agents in sequence, and it contains no quantitative evaluation \citep{A029_jeong2025mcpa2a}. \textbf{Li and Xie} analyse the integration critically. They name three patterns (A2A agents using MCP internally; MCP tools exposed as A2A skills; A2A used for complex ``tools'') and observe that efficient delegation ``requires a smart coordinating agent that can accurately judge task difficulty and agent abilities'' \citep{A028_li2025glue}. \textbf{Predoaia et al.} compare MCP and A2A for inter-agent coordination. A2A required more coordination stages (six vs two) and about half as much code again \citep{A007_predoaia2026comparative}.
+
+The study closest to ours is \textbf{Dobrovolskyi's benchmark} \citep{A030_dobrovolskyi2026empirical}. It builds the same application three times (MCP-only, A2A multi-agent and a hybrid) and runs 450 measured runs. A crossover appeared: MCP was faster on simple queries, multi-agent A2A was cheaper on complex ones, and the hybrid, routed by a zero-cost keyword heuristic, ``tracks the winner'' \citep{A030_dobrovolskyi2026empirical}. The author lists its limitations: one model, one domain, localhost networking, and A2A specialists that call APIs directly rather than through MCP. In addition, every configuration reached 100 \% success, so differences in answer quality could not be observed. The router's accuracy is not reported \citep{A030_dobrovolskyi2026empirical}. Our study extends this design in four ways: a full A2A + MCP stack, a different model and domain, tasks on which modes can differ in success, and an adaptive cost-aware router added to the comparison.
+
+\subsection{Routing and orchestration in multi-agent systems}
+
+The orchestration literature describes a \emph{control plane} that decides ``who performs which task, in what sequence, under what rules'' \citep{A031_adimulam2026orchestration}. We group the routing mechanisms relevant here as follows.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Static workflows and rules} are cheap and reproducible, but cannot adapt to tasks they were not designed for \citep{A007_predoaia2026comparative, A029_jeong2025mcpa2a, A030_dobrovolskyi2026empirical, A034_wang2026oimas}.
+\item
+  \textbf{LLM-based run-time routing} decides per task or per step. Examples are EREBOTS' skill-based prompt \citep{A027_pacioni2026erebots} and Gradientsys, a ReAct-style scheduler that dispatches tools in parallel using cost metadata and reports 24.1 \% vs 15.0 \% accuracy against a baseline at lower cost \citep{A033_song2025gradientsys}.
+\item
+  \textbf{Learned cost-aware routers} optimise quality minus cost. OI-MAS trains a confidence-aware policy over agent roles and model scales and reports up to +12.88 \% accuracy and \ensuremath{-}79.78 \% cost \citep{A034_wang2026oimas}. MasRouter learns to choose a collaboration mode (e.g.~chain, tree, debate), agent roles and an LLM per agent, maximising utility \ensuremath{-} \ensuremath{\lambda}\ensuremath{\cdot}cost. It reports +1.8 to 8.2 \% on MBPP and up to 52.07 \% less overhead on HumanEval \citep{A036_yue2025masrouter}.
+\item
+  \textbf{Capability-based selection} matches tasks to published descriptions. Tool-to-Agent Retrieval embeds tools and their parent agents in one space, reaching Recall@5 = 0.83 on LiveMCPBench against 0.70 for MCP-Zero \citep{A032_lumer2025tooltoagent}. MCP-Zero lets the agent actively request the tools it lacks and reports a 98 \% token reduction on APIBank \citep{A035_fei2025mcpzero}. Such descriptions are self-asserted and can be manipulated: wrong-provider execution ranged from 0 to 100 \% depending on resolver order and metadata cues \citep{A008_anbiaee2026threat}, and persuasive descriptions bias tool choice \citep{A017_hou2025mcp, A024_lotfi2026a2abreak}.
+\item
+  \textbf{Hierarchical orchestration} scales to large tool pools. Hierarchical MCP gateways kept tokens per turn between 9.1k and 12.6k where flat gateways grew from 8.3k to 233.3k. They added latency on small problems, however, and needed a capable model \citep{A025_zheng2026gatewaybench}. AgentOrchestra proposes a hierarchical planner over a new Tool-Environment-Agent protocol. Its authors note that multi-agent coordination ``can introduce latency and switching overhead'' and name ``more adaptive routing and selective invocation policies'' as future work \citep{A037_zhang2025agentorchestra}.
+\end{itemize}
+
+\subsection{Positioning}
+
+\emph{{[}Our interpretation.{]}} Every ingredient of our router exists in prior work:
+
+\begin{itemize}
+\tightlist
+\item
+  routing between direct MCP execution and multi-agent delegation \citep{A026_liao2025agentmaster, A030_dobrovolskyi2026empirical};
+\item
+  LLM choice of how many agents to involve \citep{A027_pacioni2026erebots};
+\item
+  joint tool--agent retrieval \citep{A032_lumer2025tooltoagent};
+\item
+  utility \ensuremath{-} \ensuremath{\lambda}\ensuremath{\cdot}cost selection of a collaboration mode \citep{A036_yue2025masrouter, A034_wang2026oimas}.
+\end{itemize}
+
+What we did not find in the sources reviewed is the \emph{combination evaluated end-to-end}: a cost-aware policy that chooses between direct MCP execution, single A2A delegation and multi-agent A2A coordination, compared with static and heuristic routers in a standards-based A2A + MCP stack, on tasks where the modes can differ in success. MasRouter and OI-MAS route among LLM agents whose models and internals they control. In our setting, A2A specialists are opaque by design \citep{A020_a2aspec2026}, so the router can neither choose nor observe how they work internally. We therefore present CAEM-Router as an \emph{adaptation} of established cost-aware routing to a protocol-heterogeneous decision space, together with its evaluation, not as a new routing paradigm. The search was targeted rather than systematic (Section 9), so this positioning holds only for the sources we reviewed.
+
+\section{Problem Formulation, Research Questions and Hypotheses}
+
+\subsection{Problem}
+
+Let an orchestrator receive a task \emph{q} and have three execution modes available:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{M1 -- direct MCP execution:} the orchestrator runs a tool-calling loop over MCP tools.
+\item
+  \textbf{M2 -- single A2A delegation:} the whole task is sent to one specialist agent with \texttt{SendMessage}.
+\item
+  \textbf{M3 -- multi-agent A2A coordination:} the task is decomposed into sub-goals, the sub-goals are sent to several specialists (in parallel where they are independent), and their findings are synthesised.
+\end{itemize}
+
+A \emph{routing policy} maps each task to one mode. Its quality is the trade-off between task success and execution cost (latency, tokens, number of calls). The problem we address is:
+
+\begin{quote}
+\emph{In standards-based multi-agent systems that combine MCP and A2A, there is no empirically validated way to decide, per task, between direct MCP execution, single A2A delegation and multi-agent A2A coordination that accounts for both success and cost. Existing systems fix the decision in advance, use keyword heuristics whose accuracy is unreported, or rely on LLM routing that has not been measured} \citep{A007_predoaia2026comparative, A029_jeong2025mcpa2a, A030_dobrovolskyi2026empirical, A026_liao2025agentmaster, A027_pacioni2026erebots}.
+\end{quote}
+
+\subsection{Research questions}
+
+The main question (RQ) is stated in Section 1. It is refined into four sub-questions:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{SQ1 (replication).} Does the MCP/A2A cost crossover reported by Dobrovolskyi \citep{A030_dobrovolskyi2026empirical} replicate with a different model and domain, in a full A2A + MCP stack?
+\item
+  \textbf{SQ2 (routing quality).} Which execution modes do the heuristic and adaptive policies choose, and how does the choice relate to task success?
+\item
+  \textbf{SQ3 (routing overhead).} How much overhead does the routing decision itself add, especially on simple tasks?
+\item
+  \textbf{SQ4 (task characteristics).} For which task tiers does each configuration succeed or fail?
+\end{itemize}
+
+\subsection{Hypotheses}
+
+The hypotheses below were formulated before the experiments. None was assumed to be true.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0625}} >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4688}} >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4688}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+ID
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hypothesis
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Basis
+\end{minipage} \\
+\midrule
+H1 & Direct MCP has lower latency than A2A delegation on simple, single-capability tasks, and multi-agent A2A uses fewer tokens than MCP-only on complex, multi-capability tasks (replication) & \citep{A030_dobrovolskyi2026empirical, A025_zheng2026gatewaybench} \\
+H2 & A keyword heuristic misroutes tasks whose wording hides their complexity more often than tasks whose wording reveals it & inferred from \citep{A030_dobrovolskyi2026empirical, A026_liao2025agentmaster} \\
+H3 & The cost-aware adaptive router achieves a better success--cost trade-off than the static and heuristic routers on a mixed workload (\textbf{main hypothesis}) & \citep{A034_wang2026oimas, A036_yue2025masrouter, A030_dobrovolskyi2026empirical} \\
+H4 & On simple tasks, the routing overhead of an LLM-assisted router makes it slower than direct MCP execution & \citep{A030_dobrovolskyi2026empirical} \\
+H5 & On tasks needing several capabilities, configurations that coordinate several agents succeed more often than MCP-only & \citep{A033_song2025gradientsys, A034_wang2026oimas} \\
+H0 & No routing policy differs significantly from the best fixed configuration & null \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{System Architecture and the CAEM-Router}
+
+\subsection{Architecture}
+
+All configurations share one four-layer architecture (Figure 1). A single \textbf{orchestrator} is both an MCP host and an A2A client.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Specialists.} Four specialist agents (Sales, Inventory, Finance, Policy) are A2A v1.0 servers. Each publishes an Agent Card with one skill and runs a ReAct-style tool loop \citep{A012_yao2023react} over its own MCP server.
+\item
+  \textbf{Tool servers.} The four MCP servers (sales, inventory, finance, knowledge) expose 16 tools in total. The \emph{same} servers, with identical neutral descriptions in a fixed order, are reached by the orchestrator in M1 and by the specialists in M2/M3. Changing the execution mode therefore never changes the tools available. This follows the ``A2A agent utilising MCP internally'' pattern \citep{A028_li2025glue} and avoids the description-order and wording effects reported in \citep{A008_anbiaee2026threat, A017_hou2025mcp}.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, fill=white, inner sep=3pt, minimum height=8mm},
+  srv/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, fill=white, minimum width=20mm, minimum height=10mm, inner sep=2pt},
+  grp/.style={draw, rounded corners=3pt, fill=black!5, inner sep=5pt},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick}]
+\node[box, text width=46mm] (rp) at (0,0) {\textbf{Routing policy}\\C1: always M1;\; C2: rule table\\C2-H: keyword rule;\; C3: CAEM-Router};
+\node[box, text width=18mm] (ex) at (4.3,0) {Execution\\engine};
+\node[box, text width=27mm] (sy) at (7.6,0) {Synthesis\\(M3 only; LLM, no tools)};
+\node (task) at (-3.6,0) {Task};
+\node (ans) at (10.3,0) {JSON answer};
+\draw[arr] (task) -- (rp); \draw[arr] (rp) -- (ex); \draw[arr] (ex) -- (sy); \draw[arr] (sy) -- (ans);
+\begin{scope}[on background layer]
+\node[grp, fit=(rp)(ex)(sy), label={[font=\footnotesize\bfseries]above:Orchestrator (MCP host + A2A client)}] (orch) {};
+\end{scope}
+\foreach \n/\x/\s in {SalesAgent/2.4/sales, InventoryAgent/4.9/inventory, FinanceAgent/7.4/finance, PolicyAgent/9.9/knowledge} {
+  \node[box, text width=20mm] (\n) at (\x,-2.5) {\n};
+  \node[srv] (\s) at (\x,-4.6) {\s\\[-1pt]{\scriptsize 4 tools}};
+  \draw[arr] (\n) -- node[right, font=\scriptsize]{MCP} (\s);
+}
+\begin{scope}[on background layer]
+\node[grp, fit=(SalesAgent)(PolicyAgent), label={[font=\footnotesize\bfseries]right:\begin{tabular}{l}A2A v1.0 specialists\\[-1pt]{\scriptsize\normalfont opaque; Agent Card + ReAct loop}\end{tabular}}] (spec) {};
+\node[grp, fit=(sales)(knowledge), label={[font=\footnotesize\bfseries]right:\begin{tabular}{l}MCP 2026-07-28 tool servers\\[-1pt]{\scriptsize\normalfont Streamable HTTP; shared by all modes}\end{tabular}}] (mcp) {};
+\end{scope}
+\draw[arr] (ex.south) -- node[right, font=\scriptsize, align=left]{M2: SendMessage (1 agent)\\M3: SendMessage per DAG level} (ex.south |- spec.north);
+\draw[arr] (ex.south west) ++(0.15,0) |- (0.2,-1.15) |- node[pos=0.25, left, font=\scriptsize]{M1: tools/call} (mcp.west);
+\end{tikzpicture}}
+\caption{Implemented architecture. Every configuration uses the same LLM, specialists and MCP servers; only the routing policy differs.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{CAEM-Router}
+
+CAEM-Router (configuration C3) routes each task in up to six steps (Figure 2).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Capability retrieval.} At start-up, a joint index is built from the MCP tool descriptions (\texttt{tools/list}) and the Agent Card skills, with each entry linked to the capability (server) that owns it, following the joint tool--agent indexing idea of \citep{A032_lumer2025tooltoagent}. The index is lexical (BM25 with a small synonym list written before any run) rather than dense, to keep the router deterministic and free of an additional model. For a task, the top-\emph{k} entries (\emph{k} = 8) are retrieved. A capability is kept when its best score reaches at least half of the top score, and the \emph{margin} is the score gap between the first and second capability.
+\item
+  \textbf{Fast path.} If exactly one capability is retrieved and the margin is at least \ensuremath{\theta} = 1.0, the router chooses M1 without any LLM routing call. This is a cascade in the spirit of the zero-cost heuristic of \citep{A030_dobrovolskyi2026empirical}.
+\item
+  \textbf{Task profile (full path).} Otherwise, one LLM call returns a JSON list of sub-goals, each with a capability and its dependencies, forming a directed acyclic graph (DAG). Features are derived from it: number of capabilities, number of sub-goals, tools in scope, agents needed and DAG depth.
+\item
+  \textbf{Feasibility.} M1 is always feasible, because the orchestrator can reach every server. M2 is feasible only if the task needs one capability, and M3 only if it needs two or more.
+\item
+  \textbf{Cost-aware selection.} For each feasible mode \emph{m}, the router computes the score \[\text{score}(m) = \hat P(\text{success}\mid m, f) - \lambda\,\hat C(m, f), \qquad \lambda = 0.3,\] and picks the highest. If scores are within \ensuremath{\delta} = 0.02, it picks the cheaper mode. This is the established utility-minus-cost form \citep{A036_yue2025masrouter, A034_wang2026oimas}, applied to execution modes.
+\item
+  \textbf{Execution and escalation.} M1 runs the tool loop over the needed servers only. M2 sends the task to the covering specialist. M3 executes the DAG level by level: specialists within a level are called in parallel, each receives the findings of earlier levels, and a final LLM call (without tools) synthesises the JSON answer. If the answer lacks the required keys, the router escalates once to another mode.
+\end{enumerate}
+
+\textbf{Estimator.} The estimator is calibrated, not trained, so that every decision remains inspectable.
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Predicted tokens and latency} follow simple parametric forms motivated by prior measurements. For M1, tokens grow with the number of tools in scope and quadratically with the number of sub-goals, reflecting one accumulating context \citep{A030_dobrovolskyi2026empirical, A025_zheng2026gatewaybench}. For M2, they grow with a fixed delegation overhead \citep{A007_predoaia2026comparative}. For M3, they grow with the number of agents plus synthesis, and latency with the DAG depth, the critical path.
+\item
+  \emph{Normalised cost:} \ensuremath{\hat{C}} = tokens/tok\_ref + \ensuremath{\mu}\ensuremath{\cdot}latency/lat\_ref with \ensuremath{\mu} = 1, where the reference values are the calibration means.
+\item
+  \emph{Success probability:} \ensuremath{\hat{P}}(success \textbar{} m, f) is the Laplace-smoothed calibration success rate of mode \emph{m} in the task's capability bucket (1, 2, or \ensuremath{\geq} 3 capabilities).
+\item
+  \emph{Fitting and online adaptation:} the coefficients are fitted by least squares on the calibration runs, in which every feasible mode was forced once per calibration task. During testing, only the cost predictions adapt, through an exponential moving average of observed-to-predicted cost (\ensuremath{\alpha} = 0.2). Success estimates are not updated online, because ground truth is unknown at run time.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, fill=white, inner sep=3pt, minimum height=9mm},
+  dec/.style={draw, diamond, aspect=2.2, align=center, fill=black!5, inner sep=1pt},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick}]
+\node (task) at (0,0) {Task};
+\node[box, text width=30mm] (ret) at (2.6,0) {\textbf{1} Retrieve top-$k$ tools \& skills (joint BM25 index)};
+\node[dec, text width=24mm] (fp) at (6.9,0) {\textbf{2} One capability and margin $\geq\theta$?};
+\node[box, text width=30mm] (m1f) at (11.4,0) {M1 (fast path,\\no routing LLM call)};
+\node[box, text width=28mm] (pro) at (2.6,-2.6) {\textbf{3} LLM task profile: sub-goals + dependency DAG};
+\node[box, text width=28mm] (fea) at (6.1,-2.6) {\textbf{4} Feasible modes: M1 always; M2 if 1 cap.; M3 if $\geq$2};
+\node[box, text width=24mm] (sco) at (9.4,-2.6) {\textbf{5} score $=\hat{P}-\lambda\hat{C}$\\(tie $\rightarrow$ cheaper)};
+\node[box, text width=20mm] (exe) at (12.4,-2.6) {\textbf{6} Execute\\M1 / M2 / M3};
+\node[dec, text width=18mm] (ok) at (15.4,-2.6) {Required JSON keys present?};
+\node[box, text width=22mm] (esc) at (15.4,-4.6) {Escalate once to the other mode};
+\node (ans) at (18.2,-2.6) {Answer};
+\draw[arr] (task) -- (ret); \draw[arr] (ret) -- (fp);
+\draw[arr] (fp) -- node[above, font=\scriptsize]{yes} (m1f);
+\draw[arr] (fp.south) -- node[right, font=\scriptsize]{no} ++(0,-0.55) -| (pro.north);
+\draw[arr] (pro) -- (fea); \draw[arr] (fea) -- (sco); \draw[arr] (sco) -- (exe);
+\draw[arr] (m1f.south) -- ++(0,-0.75) -| (exe.north);
+\draw[arr] (exe) -- (ok);
+\draw[arr] (ok) -- node[above, font=\scriptsize]{yes} (ans);
+\draw[arr] (ok) -- node[right, font=\scriptsize]{no} (esc);
+\draw[arr] (esc.east) -| (ans.south);
+\end{tikzpicture}}
+\caption{CAEM-Router decision workflow (configuration C3).}
+\label{fig:workflow}
+\end{figure*}
+
+\subsection{Baseline policies}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{C1 -- MCP-only.} The orchestrator always uses M1 with all 16 tools. This is the single-agent design of \citep{A030_dobrovolskyi2026empirical}.
+\item
+  \textbf{C2 -- static rule-based orchestration.} A keyword rule table, written from the specialists' skill descriptions, maps the question to the specialists it mentions. One match leads to M2. Two or more matches (or none) lead to M3, executed as a fixed \emph{sequential} pipeline (Policy \ensuremath{\rightarrow} Inventory \ensuremath{\rightarrow} Sales \ensuremath{\rightarrow} Finance) followed by synthesis. C2 never uses M1 and never adapts. It corresponds to the fixed workflows of \citep{A007_predoaia2026comparative, A029_jeong2025mcpa2a}.
+\item
+  \textbf{C2-H -- keyword complexity heuristic.} A replication of the hybrid router of \citep{A030_dobrovolskyi2026empirical}. A question is classified as complex if it names at least two products or contains cue words (e.g.~\emph{compare}, \emph{total}, \emph{policy}). Simple questions go to M1 with all tools; complex ones go to the matched specialists in \emph{parallel}, followed by synthesis. The heuristic makes no LLM call.
+\end{itemize}
+
+All four policies use the same agent loop code, LLM, settings, tools and specialists. They differ only in how a task is routed and executed.
+
+\section{Experimental Methodology}
+
+\subsection{Benchmark domain and tasks}
+
+\textbf{Domain and data.} We use a synthetic retail company, \emph{NorthStar Retail}. It was deliberately chosen to differ from the open-source project-health domain of \citep{A030_dobrovolskyi2026empirical}, as SQ1 requires. The data is generated deterministically (seed 42) and frozen. It contains 20 products, 360 monthly sales rows (6 months \ensuremath{\times} 3 regions), 40 stock rows across 2 warehouses, 5 suppliers, unit costs, exchange rates, department budgets, 6 policy documents (e.g.~a reorder policy and a supplier-payment policy) and a glossary. Because the data is offline and versioned, every run sees identical tool outputs. This avoids the live-API drift in \citep{A030_dobrovolskyi2026empirical}.
+
+\textbf{Tasks.} A template-based generator (seed 42) instantiates 45 test tasks and 15 disjoint calibration tasks in three tiers:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Simple} (15 test / 5 calibration): one capability, one or two tool calls. Example: ``What is the unit cost in USD of product P07?''
+\item
+  \textbf{Medium} (15 / 5): two capabilities with a dependency, e.g.~a margin that needs revenue, units and unit cost.
+\item
+  \textbf{Complex} (15 / 5): three or four capabilities, at least two entities and a policy rule. Example: ``For products P10 and P01: which of them must be reordered under the reorder policy, and what is the total cost in EUR of the purchase orders for those products, following the supplier payment policy?''
+\end{itemize}
+
+Six test tasks are marked \emph{hidden-complexity}: they are medium or complex, but their wording sounds simple (e.g.~``Should we restock P07? If yes, how many units?''). They serve H2.
+
+Every task states the JSON keys the answer must contain. \textbf{Ground truth is computed by code} from the data and the policy rules, never by an LLM, and a unit test checks that it is reproducible. Label balance was corrected once, before any run, after the first generator version produced no positive reorder labels.
+
+\textbf{Evaluation.} A run succeeds if the last JSON object in the final answer contains every required key and each value matches the ground truth. The matching rules are: numbers within \ensuremath{\pm}1 \% relative tolerance (or 0.01 absolute); booleans exactly; strings case-insensitively; lists as sets; nested objects recursively. Runs that end in an error or a timeout count as failures.
+
+\subsection{Configurations and fairness controls}
+
+The four configurations (C1, C2, C2-H, C3) are described in Section 5. The following were identical across configurations:
+
+\begin{itemize}
+\tightlist
+\item
+  the LLM and its settings;
+\item
+  the 16 MCP tools, with the same descriptions and order;
+\item
+  the four specialists;
+\item
+  the ReAct agent implementation, with at most 12 steps per agent;
+\item
+  the task set;
+\item
+  the per-task time limit.
+\end{itemize}
+
+Two guards were added after smoke tests with small models, before any measured run, and apply to every agent in every configuration. First, duplicate tool calls within one turn are dropped, and at most 8 calls per turn are executed: a 3-billion-parameter model had emitted about 100 identical calls in a single turn. Second, a cooperative time budget is checked before each LLM call.
+
+The C2 rule table was adjusted once, on the \emph{calibration} split only, to route margin questions to the Sales specialist, which they require. The test split was never used to tune any configuration.
+
+\subsection{Model, hardware and software}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Model.} All LLM calls (orchestrator, specialists, C3 task profile and synthesis) use \textbf{qwen2.5:14b}, served by Ollama 0.40.19 with temperature 0, seed 42, a maximum of 1,024 output tokens and an 8,192-token context window.
+\item
+  \textbf{Model selection.} The model was chosen by a rule fixed before any result was seen: C1 was run once on the 15 \emph{calibration} tasks with each candidate, and the model with more successes would be chosen (ties to the smaller model). qwen2.5:14b solved 8/15 and qwen2.5:7b 6/15.
+\item
+  \textbf{Hardware.} Kaggle notebook sessions with 2 \ensuremath{\times} NVIDIA Tesla T4 (15 GB each), Python 3.11.
+\item
+  \textbf{Software.} MCP SDK 2.3.0 (protocol revision 2026-07-28, Streamable HTTP on localhost) and a2a-sdk 1.3.1 (A2A v1.0.0, JSON-RPC binding). The MCP servers, A2A specialists, orchestrator and Ollama all ran on the same machine.
+\item
+  \textbf{Time limit.} The net task time limit was 300 s, identical for all configurations.
+\item
+  \textbf{Tests.} The 31 offline tests of the harness, which use a deterministic scripted LLM, passed on the Kaggle machine before every measured job.
+\end{itemize}
+
+\subsection{Procedure}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{C3 calibration.} On the 15 calibration tasks, each feasible mode was forced once per task: M1 on all tasks, M2 on single-capability tasks and M3 on multi-capability tasks. This gave 30 runs, which were used to fit the estimator (Section 5.2).
+\item
+  \textbf{Measured runs.} Each configuration ran the 45 test tasks in 3 repetitions, giving 135 runs per configuration and \textbf{540 runs} in total.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Within a repetition, the configurations ran one after another, with the order rotated between repetitions.
+  \item
+    Because Kaggle limits sessions to 12 hours and two concurrent GPU jobs, the runs were split into four jobs on the same machine type: (i) calibration plus repetition 1 of all configurations; (ii) and (iii) repetitions 2 and 3 of C1, C2 and C2-H; (iv) repetitions 2 and 3 of C3, using the calibration file from job (i).
+  \item
+    Every run is an independent task execution, so this split changes only when a run was executed, not its conditions.
+  \end{itemize}
+\item
+  \textbf{Logging.} Each run writes one JSONL record containing the task, configuration, repetition, model, settings fingerprint, software versions, all metrics, the final answer, the evaluation detail, and a full event trace of every LLM, MCP and A2A call (and every routing decision and escalation).
+\end{enumerate}
+
+\subsection{Metrics}
+
+Metric definitions were fixed before implementation:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Task success:} as defined in Section 6.1.
+\item
+  \textbf{Latency:} net time from task submission to final answer, including routing. Wall-clock time is also recorded.
+\item
+  \textbf{Tokens:} input and output tokens summed over \emph{all} LLM calls of the run (orchestrator, specialists, profile and synthesis), using the counts reported by Ollama.
+\item
+  \textbf{LLM calls.}
+\item
+  \textbf{MCP calls:} \texttt{tools/call} requests. Discovery (\texttt{tools/list}) is counted separately.
+\item
+  \textbf{A2A calls:} \texttt{SendMessage} requests. Agent Card fetches are counted separately.
+\item
+  \textbf{Execution cost.} The model is self-hosted, so no official per-token price exists, and we do not invent one. We report cost as resource use instead: tokens, and GPU-seconds per successful task.
+\end{itemize}
+
+\subsection{Statistical analysis}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Success rates:} Wilson 95 \% confidence intervals and pairwise Fisher exact tests.
+\item
+  \textbf{Continuous metrics:} means with 95 \% bootstrap confidence intervals (10,000 resamples, seed 42), pairwise Mann--Whitney U tests and Cliff's \ensuremath{\delta} as effect size.
+\item
+  \textbf{Multiple comparisons:} Bonferroni correction over the six configuration pairs. This follows the plan of \citep{A030_dobrovolskyi2026empirical}.
+\item
+  \textbf{Task-level view.} Repetitions of the same task at temperature 0 are not independent samples, so we also report a task-level analysis: a task counts as solved if at least 2 of its 3 repetitions succeed, and configurations are compared with exact McNemar tests.
+\item
+  \textbf{Reproducibility of the analysis:} all statistics are produced by one script from the raw JSONL files.
+\end{itemize}
+
+\subsection{Deviations from the original plan}
+
+The experimental design was frozen before implementation. The following changes were made \textbf{before any measured run} and are reported for transparency:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Model and hardware.} The planned hosted model (a free-tier Gemini model) became infeasible because of its daily request quota. A 3--4B local model on a CPU-only laptop could not complete the medium and complex tasks. We therefore used qwen2.5:14b on free Kaggle GPUs.
+\item
+  \textbf{Repetitions and timeout.} Repetitions were reduced from 5 to 3, and the time limit was changed from 180 s to 300 s (net) to suit local inference.
+\item
+  \textbf{Dropped ablations.} The two planned ablations, MCP-only with retrieved tools (C1-R) and a zero-shot LLM router (C3-LLM), were dropped to save compute.
+\item
+  \textbf{Not computed.} Two planned analyses were not carried out for lack of compute: routing accuracy against an oracle, which would require running every mode on every test task, and a sweep of the trade-off weight \ensuremath{\lambda}. SQ2 is therefore answered descriptively, through the chosen modes and their outcomes, rather than as an accuracy against an oracle.
+\item
+  \textbf{Retrieval.} The C3 capability index is lexical (BM25), whereas the design allowed dense embeddings.
+\end{enumerate}
+
+\section{Results}
+
+All numbers in this section come from the 540 measured runs (135 per configuration). All runs were valid: none was affected by quota or infrastructure failures, and all used the same settings fingerprint. Section 8 interprets these results; this section only reports them.
+
+\subsection{Task success}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Task success per configuration (\emph{n} = 135 runs each; 45 per tier).}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{(\textwidth - 14\tabcolsep) * \real{0.1176}} >{\raggedright\arraybackslash}p{(\textwidth - 14\tabcolsep) * \real{0.1597}} >{\raggedright\arraybackslash}p{(\textwidth - 14\tabcolsep) * \real{0.1176}} >{\raggedright\arraybackslash}p{(\textwidth - 14\tabcolsep) * \real{0.0672}} >{\raggedright\arraybackslash}p{(\textwidth - 14\tabcolsep) * \real{0.0672}} >{\raggedright\arraybackslash}p{(\textwidth - 14\tabcolsep) * \real{0.0672}} >{\raggedright\arraybackslash}p{(\textwidth - 14\tabcolsep) * \real{0.2269}} >{\raggedright\arraybackslash}p{(\textwidth - 14\tabcolsep) * \real{0.1765}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Config
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Success
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+95 \% Wilson CI
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Simple
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Medium
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Complex
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hidden-complexity (18 runs)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rep 1 / 2 / 3 (of 45)
+\end{minipage} \\
+\midrule
+C1 MCP-only & 57/135 = 42.2 \% & {[}34.2, 50.7{]} & 33/45 & 24/45 & 0/45 & 5/18 & 21 / 17 / 19 \\
+C2 static & \textbf{76/135 = 56.3 \%} & {[}47.9, 64.4{]} & 45/45 & 27/45 & 4/45 & 6/18 & 27 / 27 / 22 \\
+C2-H heuristic & 66/135 = 48.9 \% & {[}40.6, 57.2{]} & 43/45 & 22/45 & 1/45 & 4/18 & 21 / 21 / 24 \\
+C3 CAEM-Router & 60/135 = 44.4 \% & {[}36.3, 52.9{]} & 45/45 & 15/45 & 0/45 & 6/18 & 19 / 21 / 20 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig1_success_by_tier.png}
+\caption{Task success by tier (95 \% Wilson CI), qwen2.5:14b, 3 repetitions.}
+\end{figure*}
+
+\textbf{Overall.} The static orchestrator C2 had the highest success rate (56.3 \%), followed by C2-H (48.9 \%), C3 (44.4 \%) and C1 (42.2 \%). No pairwise difference was significant after Bonferroni correction. The largest differences were C2 vs C1 (+14.1 points; Fisher \emph{p} = 0.028, adjusted \emph{p} = 0.17) and C2 vs C3 (+11.9 points; \emph{p} = 0.068, adjusted \emph{p} = 0.41). The task-level analysis (Table 2) gives the same picture: the four configurations solved between 19 and 23 of the 45 tasks, and no exact McNemar test was significant (all adjusted \emph{p} = 1.0).
+
+\textbf{By tier.}
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Simple tasks:} every configuration that can delegate reached 96--100 \%. C1 reached 73 \%.
+\item
+  \emph{Medium tasks:} rates ranged from 33 \% (C3) to 60 \% (C2).
+\item
+  \emph{Complex tasks:} almost all runs failed. C2 solved 4 of 45 runs, C2-H 1, and C1 and C3 none.
+\end{itemize}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Task-level outcomes (a task counts as solved if at least 2 of its 3 repetitions succeed).}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Config & Tasks solved (of 45) & Tasks with identical outcome in all 3 repetitions \\
+\midrule
+C1 & 19 & 33 \\
+C2 & 23 & 34 \\
+C2-H & 21 & 36 \\
+C3 & 20 & \textbf{43} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+Repeated runs of the same task at temperature 0 did not always agree. C3 was the most consistent configuration: 43 of 45 tasks had the same outcome in all three repetitions.
+
+\subsection{Execution time, tokens and protocol calls}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Mean resource use per task (95 \% bootstrap CI of the mean in brackets).}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.0563}} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.1268}} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.1268}} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.1690}} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.0634}} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.1127}} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.1127}} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.1197}} >{\raggedright\arraybackslash}p{(\textwidth - 16\tabcolsep) * \real{0.1127}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Config
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Net latency (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Median latency (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tokens
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+LLM calls
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+MCP \texttt{tools/call}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+MCP \texttt{tools/list}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A2A \texttt{SendMessage}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A2A card fetches
+\end{minipage} \\
+\midrule
+C1 & 69.7 {[}58.5, 81.8{]} & 50.1 & 7,363 {[}6,421, 8,361{]} & 3.70 & 7.96 & 4.00 & 0.00 & 0.00 \\
+C2 & 78.0 {[}66.1, 90.8{]} & 50.0 & 6,889 {[}5,875, 8,007{]} & 6.27 & 7.01 & 2.09 & 2.09 & 2.09 \\
+C2-H & 88.4 {[}75.6, 101.7{]} & 64.3 & 7,592 {[}6,650, 8,607{]} & 6.44 & 9.04 & 2.91 & 1.49 & 1.49 \\
+C3 & 87.4 {[}72.9, 103.8{]} & 69.5 & \textbf{6,251} {[}5,184, 7,462{]} & 5.36 & 7.09 & 6.61 & 0.71 & 4.00 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_latency.png}
+\caption{Distribution of net latency per task (log scale, n = 135 per configuration).}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig3_resources.png}
+\caption{Mean tokens, LLM calls, MCP tool calls and A2A delegations per task (95 \% bootstrap CI).}
+\end{figure*}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Latency.} No pairwise difference in latency was significant after correction (all \textbar Cliff's \ensuremath{\delta}\textbar{} \ensuremath{\leq} 0.14).
+\item
+  \textbf{Tokens.} C3 used the fewest tokens per task. Its difference from C1 (\ensuremath{\delta} = +0.24, adjusted \emph{p} = 0.004) and from C2-H (\ensuremath{\delta} = +0.22, adjusted \emph{p} = 0.013) was significant; its difference from C2 was not.
+\item
+  \textbf{MCP tool calls.} The number of MCP tool calls did not differ significantly between configurations (7.0--9.0 per task).
+\item
+  \textbf{A2A delegations.} These differed by design (all pairwise tests significant): 2.09 per task for C2, 1.49 for C2-H, 0.71 for C3 and none for C1.
+\item
+  \textbf{C3 discovery overhead.} C3 also performed the most discovery calls (6.61 \texttt{tools/list} and 4 Agent Card fetches per task), because it rebuilds its capability index for every task.
+\end{itemize}
+
+\textbf{Execution cost.} No monetary price applies to a self-hosted model (Section 6.5). Table 4 therefore reports resource use per \emph{successful} task.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Resource cost per successful task.}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Config & Tokens per successful task & GPU-seconds per successful task & Total GPU time (h, 135 runs) \\
+\midrule
+C1 & 17,440 & 165 & 2.61 \\
+C2 & \textbf{12,236} & \textbf{139} & 2.93 \\
+C2-H & 15,530 & 181 & 3.32 \\
+C3 & 14,065 & 197 & 3.28 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+C2 was the cheapest configuration per successful task, on both tokens and GPU time.
+
+\subsection{Per-tier efficiency (H1, H4)}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Per-tier means.}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}llllllll@{}}
+\toprule
+Tier & Config & Success & Mean latency (s) & Median latency (s) & Tokens & LLM calls & A2A calls \\
+\midrule
+simple & C1 & 73.3 \% & 26.3 & 10.4 & 4,246 & 2.89 & 0.00 \\
+simple & C2 & 100.0 \% & 16.7 & 9.0 & 1,684 & 2.29 & 1.00 \\
+simple & C2-H & 95.6 \% & 19.8 & 11.7 & 3,011 & 2.96 & 0.47 \\
+simple & C3 & 100.0 \% & 36.5 & 17.6 & 2,371 & 3.09 & 0.20 \\
+medium & C1 & 53.3 \% & 82.4 & 51.9 & 10,163 & 4.67 & 0.00 \\
+medium & C2 & 60.0 \% & 58.3 & 49.6 & 5,477 & 6.27 & 2.20 \\
+medium & C2-H & 48.9 \% & 76.1 & 56.6 & 7,969 & 5.49 & 0.93 \\
+medium & C3 & 33.3 \% & 65.3 & 43.4 & 5,392 & 4.69 & 0.24 \\
+complex & C1 & 0.0 \% & 100.5 & 82.2 & 7,681 & 3.56 & 0.00 \\
+complex & C2 & 8.9 \% & 159.0 & 157.4 & 13,504 & 10.24 & 3.07 \\
+complex & C2-H & 2.2 \% & 169.3 & 165.4 & 11,797 & 10.87 & 3.07 \\
+complex & C3 & 0.0 \% & 160.4 & 117.9 & 10,990 & 8.31 & 1.69 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\textbf{Simple tier: C1 (direct MCP) vs C2 (single delegation).}
+
+\begin{itemize}
+\tightlist
+\item
+  C1 was \emph{not} faster: mean 26.3 s vs 16.7 s, median 10.4 s vs 9.0 s (Mann--Whitney \emph{p} = 0.40).
+\item
+  C1 used 2.5\ensuremath{\times} \emph{more} tokens (4,246 vs 1,684; \ensuremath{\delta} = +0.96, \emph{p} \textless{} 0.001).
+\item
+  C1 was less accurate (73 \% vs 100 \%).
+\end{itemize}
+
+\textbf{Complex tier: C1 vs C2.}
+
+\begin{itemize}
+\tightlist
+\item
+  C1 used \emph{fewer} tokens (7,681 vs 13,504; \ensuremath{\delta} = \ensuremath{-}0.57, \emph{p} \textless{} 0.001).
+\item
+  C1 was faster (100.5 s vs 159.0 s; \ensuremath{\delta} = \ensuremath{-}0.53, \emph{p} \textless{} 0.001).
+\item
+  C1 succeeded on no complex task, against 4 of 45 runs for C2.
+\end{itemize}
+
+\textbf{C3 on simple tasks.} C3 was the slowest configuration, with a mean of 36.5 s and a median of 17.6 s (against 9.0--11.7 s for the other configurations). This is despite C3 taking the fast path, with no routing LLM call, for 24 of its 45 simple runs.
+
+\subsection{Routing behaviour (SQ2, H2)}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Execution mode chosen per run and successes, by configuration and tier.}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.0879}} >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.3187}} >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.3077}} >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.2857}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Config
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Simple
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Medium
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Complex
+\end{minipage} \\
+\midrule
+C2 & M2: 45 (45 \ensuremath{\checkmark}) & M3: 45 (27 \ensuremath{\checkmark}) & M3: 45 (4 \ensuremath{\checkmark}) \\
+C2-H & M1: 24 (22 \ensuremath{\checkmark}) \ensuremath{\cdot} M3: 21 (21 \ensuremath{\checkmark}) & M1: 24 (13 \ensuremath{\checkmark}) \ensuremath{\cdot} M3: 21 (9 \ensuremath{\checkmark}) & M3: 45 (1 \ensuremath{\checkmark}) \\
+C3 & M1: 36 (36 \ensuremath{\checkmark}) \ensuremath{\cdot} M2: 9 (9 \ensuremath{\checkmark}) & M1: 45 (15 \ensuremath{\checkmark}) & M1: 37 (0 \ensuremath{\checkmark}) \ensuremath{\cdot} M3: 8 (0 \ensuremath{\checkmark}) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_c3_routing.png}
+\caption{Execution modes chosen by CAEM-Router (C3) and their successes, per tier.}
+\end{figure}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{C2-H.} The keyword heuristic classified 21 of the 45 simple runs as complex, because of cue words; all 21 succeeded under M3. It classified 24 of the 45 medium runs as simple.
+\item
+  \textbf{C3 paths.} C3 took the fast path in 33 runs (24 simple, 9 medium) and the full path (with an LLM task profile) in 102. It escalated 14 times.
+\item
+  \textbf{C3 mode choice.} On the full path, C3 chose M1 for every medium run and for 37 of 45 complex runs. It chose M3 only 8 times.
+\end{itemize}
+
+\textbf{Hidden-complexity tasks (H2).} These are 6 tasks \ensuremath{\times} 3 repetitions = 18 runs per configuration.
+
+\begin{itemize}
+\tightlist
+\item
+  C2 routed all 18 runs to M3 and solved 6.
+\item
+  C2-H routed 6 runs to M1 (4 solved) and 12 to M3 (0 solved).
+\item
+  C3 routed all 18 runs to M1 and solved 6.
+\end{itemize}
+
+\textbf{Why C3 preferred M1.} Table 7 summarises the router's logged scores. The calibration success estimates were based on 4--6 runs per bucket and differed only slightly between modes:
+
+\begin{itemize}
+\tightlist
+\item
+  2-capability bucket: M1 1/5 vs M3 1/4;
+\item
+  \ensuremath{\geq} 3 capabilities: M1 2/6 vs M3 3/6.
+\end{itemize}
+
+M3's predicted cost, by contrast, was much higher. In calibration, forced M3 runs averaged 154 s, against 98 s for M1. With \ensuremath{\lambda} = 0.3, the cost term therefore outweighed M3's small estimated success advantage. M1's mean score exceeded M3's in every tier and capability bucket. The few M3 choices were made for individual tasks whose profiled features (number of sub-goals, DAG depth), together with the online cost correction, gave M3 the higher score.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Mean C3 routing scores (\ensuremath{\hat{P}} \ensuremath{-} \ensuremath{\lambda}\ensuremath{\cdot}\ensuremath{\hat{C}}) on the full path.}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Tier & Capabilities (profile) & Runs & Chose M1 & Mean score M1 & Mean score M3 \\
+\midrule
+medium & 2 & 21 & 21 & \ensuremath{-}0.109 & \ensuremath{-}0.697 \\
+medium & 3 & 9 & 9 & \ensuremath{-}0.027 & \ensuremath{-}0.197 \\
+medium & 4 & 6 & 6 & \ensuremath{-}0.047 & \ensuremath{-}0.915 \\
+complex & 2 & 17 & 11 & \ensuremath{-}0.478 & \ensuremath{-}0.904 \\
+complex & 3 & 21 & 19 & \ensuremath{-}0.498 & \ensuremath{-}1.074 \\
+complex & 4 & 7 & 7 & \ensuremath{-}0.718 & \ensuremath{-}1.149 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\subsection{Failure reasons and errors}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Failed runs by reason. \emph{Wrong value}: a JSON answer was produced but at least one value was wrong. \emph{No JSON}: no parsable JSON with the required keys. \emph{Error}: a timeout or a model abort.}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Config & Tier & Wrong value & No JSON & Error \\
+\midrule
+C1 & simple & 0 & 11 & 1 \\
+C1 & medium & 10 & 10 & 1 \\
+C1 & complex & 28 & 8 & 9 \\
+C2 & medium & 18 & 0 & 0 \\
+C2 & complex & 40 & 0 & 1 \\
+C2-H & simple & 0 & 2 & 0 \\
+C2-H & medium & 19 & 4 & 0 \\
+C2-H & complex & 44 & 0 & 0 \\
+C3 & medium & 29 & 0 & 1 \\
+C3 & complex & 40 & 0 & 5 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\textbf{Where the failures came from:}
+
+\begin{itemize}
+\tightlist
+\item
+  Almost all failures under the multi-agent configurations, and under C3, were wrong values: the answer had the correct format, but the computation was wrong.
+\item
+  C1's failures on simple tasks were all format failures (no final JSON answer), never wrong values.
+\end{itemize}
+
+\textbf{Errors.} The 18 runs that ended in an error were:
+
+\begin{itemize}
+\tightlist
+\item
+  9 timeouts above 300 s net: 3 for C1, 1 for C2 and 5 for C3.
+\item
+  9 model aborts, raised by Ollama (``token repeat limit'') when the model entered a repetition loop: 8 for C1, the configuration that gives one agent all 16 tools, and 1 for C3.
+\end{itemize}
+
+\section{Discussion}
+
+This section interprets the results in Section 7. Statements about prior work are attributed to their sources; everything else is our interpretation of our own measurements.
+
+\subsection{Answering the research question}
+
+\textbf{RQ / H3 (main hypothesis): not supported.} In this setting, the cost-aware adaptive router did not improve the success--cost trade-off.
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Success.} C3's success rate (44.4 \%) was lower than that of the static orchestrator C2 (56.3 \%) and close to MCP-only C1 (42.2 \%).
+\item
+  \emph{Cost per success.} C2 was also cheaper per successful task, on both tokens and GPU time (Table 4).
+\item
+  \emph{Where C3 did better.} C3 used the fewest tokens per task, significantly fewer than C1 and C2-H. It was also the most repeatable configuration.
+\item
+  \emph{Statistics.} No success difference survived correction, so the null hypothesis H0 cannot be rejected. With 45 tasks and 3 repetitions, only large effects were detectable.
+\end{itemize}
+
+The honest summary is therefore that \textbf{adaptivity, as implemented and calibrated here, did not pay off}, and that a simple fixed policy that always delegates was at least as good.
+
+\textbf{Why the router underperformed.} The logged decision scores (Table 7) give a concrete mechanism. They show the failure is a matter of calibration, not of the architecture.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  The success estimates came from only 4--6 calibration runs per bucket. They barely separated M1 from M3: 1/5 vs 1/4 for two capabilities, 2/6 vs 3/6 for three or more.
+\item
+  The cost estimates came from the same runs and strongly separated the modes, because forced M3 runs were slow (154 s on average) and token-heavy.
+\item
+  With \ensuremath{\lambda} = 0.3, the cost term dominated the noisy success term, so the router systematically chose the cheapest mode (M1) for multi-capability tasks.
+\end{enumerate}
+
+On the test set, however, M1 solved 15 of 45 medium runs under C3. C2, which always used M3 on these tasks, solved 27 of 45 medium runs (Table 6). The router thus traded success for cost on exactly the tasks where coordination helped.
+
+Two lessons follow, which we offer as interpretation rather than as tested claims.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Calibration size matters more than estimator form.} A utility-minus-cost rule is only as good as its success estimates. Learned routers in the literature are trained on far larger labelled sets \citep{A036_yue2025masrouter, A034_wang2026oimas}. Our calibration budget (30 runs) was too small to estimate success differences of the size that mattered.
+\item
+  \textbf{\ensuremath{\lambda} was not tuned.} We fixed \ensuremath{\lambda} = 0.3 before testing and did not sweep it (Section 6.7). Since the decisive margin between M1 and M3 scores was often 0.2--0.6 (Table 7), a smaller \ensuremath{\lambda} would plausibly have selected M3 more often. Whether that would raise C3's success to C2's level is an open, testable question.
+\end{itemize}
+
+\subsection{Replication of the MCP/A2A crossover (SQ1, H1)}
+
+\textbf{H1 was not supported; the pattern reported by Dobrovolskyi \citep{A030_dobrovolskyi2026empirical} did not replicate here.}
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0645}} >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4516}} >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4839}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Tier
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dobrovolskyi's finding \citep{A030_dobrovolskyi2026empirical}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Our finding
+\end{minipage} \\
+\midrule
+Simple & MCP-only faster than A2A & MCP-only (C1) not faster than single delegation (C2); 2.5\ensuremath{\times} \emph{more} tokens \\
+Complex & Multi-agent A2A cheaper than MCP-only & Multi-agent orchestration (C2) used 1.8\ensuremath{\times} \emph{more} tokens and more time than MCP-only, while being the only configuration that solved any complex tasks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+We see three plausible reasons, none tested in isolation.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Tool-surface confound.} Our C1 agent receives all 16 tool schemas on every call, whereas each specialist sees only its 4 tools. On simple tasks, this schema overhead dominates, which is consistent with the token growth with tool count reported in \citep{A025_zheng2026gatewaybench}. The planned ablation with retrieved tools (C1-R) would have isolated this effect, but it was dropped (Section 6.7).
+\item
+  \textbf{Less work, not more efficiency.} On complex tasks, C1 made fewer LLM calls (3.56 on average, against 8.3--10.9 for the delegating configurations), and every one of its runs failed: 28 with wrong values, 8 without a JSON answer and 9 with errors (Table 8). Its lower token count therefore reflects less work done rather than efficiency.
+\item
+  \textbf{Differences between the two setups.}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{Specialists:} ours use MCP internally, whereas \citep{A030_dobrovolskyi2026empirical}'s call APIs directly.
+  \item
+    \emph{Hardware:} we ran on a local GPU rather than a hosted API.
+  \item
+    \emph{Domain:} ours differs from \citep{A030_dobrovolskyi2026empirical}'s.
+  \end{itemize}
+\end{enumerate}
+
+The crossover therefore appears to depend on the model, the tool surface and the task outcome, and should not be treated as a general property of the protocols.
+
+\subsection{Routing overhead (SQ3, H4)}
+
+\textbf{H4 was supported descriptively.} On simple tasks, C3 was the slowest configuration (median 17.6 s vs 9.0--11.7 s), even though more than half of its simple runs (24 of 45) took the fast path with no routing LLM call. The overhead here is not the LLM profile alone. C3 rebuilt its capability index for every task, which meant 4 Agent Card fetches and about 4 \texttt{tools/list} calls per task (6.61 discovery calls on average), and escalated in 14 runs. This agrees with the observation in \citep{A030_dobrovolskyi2026empirical} that MCP's advantage lies in avoiding discovery and delegation overhead. It also suggests a simple engineering improvement: cache the index across tasks.
+
+\subsection{Heuristic routing and hidden complexity (SQ2, H2)}
+
+The keyword heuristic C2-H was miscalibrated in both directions.
+
+\begin{itemize}
+\tightlist
+\item
+  It sent 21 of 45 simple runs to multi-agent coordination, because of cue words. These runs succeeded, but at a higher cost.
+\item
+  It sent 24 of 45 medium runs to MCP-only execution.
+\end{itemize}
+
+On hidden-complexity tasks, C2-H routed one-third of the runs to M1, where it solved 4 of 6 runs, and the rest to M3, where it solved none. Because these tasks were few (6 tasks, 18 runs) and no oracle was computed, we cannot quantify routing accuracy. We therefore do not claim support for H2. What the data do show is that keyword cues and task difficulty were only loosely aligned. This echoes the unquantified misclassification reported for AgentMaster \citep{A026_liao2025agentmaster} and the absence of reported router accuracy in \citep{A030_dobrovolskyi2026empirical}.
+
+\subsection{Multi-agent coordination and task difficulty (SQ4, H5)}
+
+\textbf{Simple tasks.} Delegation helped. Every configuration able to delegate reached 96--100 \%, against 73 \% for MCP-only. All 12 of C1's simple-task failures were format failures (11 without a final JSON answer, 1 error), never wrong values. Our interpretation is that facing all 16 tool schemas made this model lose track of the required output format, whereas a specialist with four tools did not. This is consistent with the tool-count effects reported in \citep{A025_zheng2026gatewaybench}.
+
+\textbf{Medium tasks.} Coordination helped only when it was actually used. C2 (always M3) reached 60 \%, while C3 (almost always M1) reached 33 \%.
+
+\textbf{Complex tasks.} These were essentially unsolved by every configuration (at most 4 of 45 runs). \textbf{H5 is therefore only weakly and non-significantly supported.}
+
+For complex tasks, the limiting factor appears to be the model's ability to chain three or four capabilities and apply a written policy, rather than the orchestration policy. A stronger model would be needed to test H5 properly. With such a model, the success differences between modes could also be larger. Dobrovolskyi, in contrast, observed no success differences at all \citep{A030_dobrovolskyi2026empirical}.
+
+\subsection{Practical implications}
+
+For practitioners building MCP + A2A systems with mid-sized open models, our results suggest the following. They are conditional on our single model and domain.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Start with a simple, explicit delegation policy.} A fixed rule that delegates single-capability tasks to one specialist and multi-capability tasks to a pipeline of specialists was the most accurate and the cheapest per success.
+\item
+  \textbf{Avoid exposing every tool to one agent.} The configuration that gave one agent all 16 tools (C1) produced all of the format failures on simple tasks and 8 of the 9 model aborts. This association is suggestive rather than causal, since the C1-R ablation was not run.
+\item
+  \textbf{Calibrate an adaptive router on enough data first.} Before relying on such a router, calibrate it on enough tasks to estimate success differences between modes, tune its cost weight on held-out data, and cache its discovery results.
+\end{enumerate}
+
+\section{Threats to Validity and Limitations}
+
+\subsection{Internal validity}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Calibration and hyperparameters.} C3's behaviour depends on 30 calibration runs and on \ensuremath{\lambda} = 0.3, which was fixed a priori and not swept. Its poor result may reflect this calibration rather than the routing approach itself (Section 8.1). We report it as found and did not retune the router on test data.
+\item
+  \textbf{Imbalanced calibration labels.} The calibration split contains no positive reorder label, whereas the test split does. This may have biased the success estimates.
+\item
+  \textbf{Execution in separate jobs.} Runs were executed in four Kaggle jobs, and C3's repetitions 2--3 ran in a separate job from the other configurations' repetitions 2--3. All jobs used the same machine type, software snapshot, model and settings, and each run is independent. Latency could still be affected by differences between physical machines.
+\item
+  \textbf{Duplicate job submission.} One job was accidentally submitted twice. Only the results of the planned (first) version were downloaded and analysed; no extra repetitions were used.
+\item
+  \textbf{Guards common to all agents.} The duplicate-call guard and the 8-call cap change agent behaviour. They were introduced before measured runs and applied identically to all configurations, but they may interact differently with each configuration.
+\item
+  \textbf{Tool-surface confound.} C1 exposes all 16 tools to one agent, whereas specialists see 4. Differences between C1 and the other configurations may therefore be due partly to tool count rather than to orchestration. The ablation that would isolate this (C1-R) was not run.
+\end{itemize}
+
+\subsection{Construct validity}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Cost.} Monetary execution cost could not be measured for a self-hosted model. Tokens and GPU time are proxies, and latency on a shared local GPU differs from latency on a hosted API.
+\item
+  \textbf{Routing accuracy.} Routing quality is described through chosen modes and outcomes, not measured against an oracle (Section 6.7). Our evidence on H2 is therefore indirect.
+\item
+  \textbf{Strict success criterion.} A \ensuremath{\pm}1 \% tolerance with exact keys may count a substantively correct but differently formatted answer as a failure. The format failures of C1 (Table 8) are partly of this kind, and they are reported separately.
+\end{itemize}
+
+\subsection{External validity}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{One model, one domain, one machine type.} All conclusions are conditional on qwen2.5:14b, the synthetic retail domain and Tesla T4 GPUs. The near-zero complex-task success shows that this model is weak on the hardest tier, so a stronger model could change the ranking of the configurations.
+\item
+  \textbf{Synthetic tasks designed by the authors.} Tasks are generated from templates whose ground truth is computed by code. This makes them reproducible, but they may not represent real workloads.
+\item
+  \textbf{Localhost networking.} All servers ran on the same machine, which understates the network cost of A2A delegation. The same limitation applies to \citep{A030_dobrovolskyi2026empirical}.
+\item
+  \textbf{Small sample.} With 45 tasks and 3 repetitions, the study can detect only large differences in success. The lack of significant differences should not be read as evidence of equivalence.
+\end{itemize}
+
+\subsection{Literature coverage}
+
+The literature search was targeted rather than systematic. A closer prior work may exist that we did not review, and our positioning (Section 3.3) is limited to the sources examined. Some bibliographic details of preprints could not be fully verified (noted in the reference list).
+
+\section{Conclusion and Future Work}
+
+When MCP and A2A are combined, an orchestrator must decide for every task whether to call tools directly, delegate to one agent, or coordinate several agents, and neither protocol specifies how. We built a standards-based MCP + A2A system and compared four policies for this decision on a benchmark in which execution modes can differ in success: MCP-only, a static rule-based orchestrator, a keyword-complexity heuristic and a cost-aware adaptive router (CAEM-Router). The comparison used 540 runs with an open 14B model.
+
+Within the limits stated in Section 9, the main findings are:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{The adaptive router did not beat the static baseline.} CAEM-Router used the fewest tokens per task and was the most repeatable configuration. However, its success rate (44.4 \%) was below that of the static orchestrator (56.3 \%), and it was more expensive per successful task. No success difference was significant after correction. The logged decision scores trace the shortfall to the calibration. Success estimates drawn from a few calibration runs could not offset a cost penalty that strongly favoured direct MCP execution, so the router avoided multi-agent coordination exactly where coordination helped.
+\item
+  \textbf{The MCP/A2A crossover reported in earlier work did not replicate.} In our full A2A + MCP stack, direct MCP execution was neither faster nor cheaper on simple tasks. It used fewer tokens on complex tasks only because it failed them with less work.
+\item
+  \textbf{Narrow tool surfaces helped this model.} Every configuration that could delegate single-capability tasks to a four-tool specialist reached 96--100 \% on simple tasks, against 73 \% for one agent holding all 16 tools.
+\item
+  \textbf{Complex multi-capability tasks remained largely unsolved} by every configuration. With this model, the limiting factor was the model's ability to chain capabilities, not the orchestration policy.
+\end{enumerate}
+
+\textbf{Future work} follows directly from these limitations:
+
+\begin{itemize}
+\tightlist
+\item
+  calibrate the router on a larger, label-balanced set and sweep \ensuremath{\lambda};
+\item
+  compute oracle routing accuracy by running every mode on every task;
+\item
+  add the planned ablations (MCP-only with retrieved tools; a zero-shot LLM router);
+\item
+  cache discovery results across tasks;
+\item
+  repeat the study with stronger models, real network deployment and a second domain.
+\end{itemize}
+
+The released harness (code, data, task generator, raw traces and analysis) is intended to make these extensions straightforward.
+
+\section*{Data and Code Availability}
+\addcontentsline{toc}{section}{Data and Code Availability}
+
+All artefacts are publicly available at \url{https://github.com/Ahmedbsd/Cost-Aware-Execution-Mode-Routing-in-MCP-A2A-Multi-Agent-Systems}. The table gives paths relative to the repository root.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}} >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Artefact
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Location
+\end{minipage} \\
+\midrule
+Implementation (MCP servers, A2A specialists, agent loop, configurations C1/C2/C2-H/C3, tests) & \nolinkurl{05_Implementation/} \\
+Pinned dependencies & \nolinkurl{05_Implementation/requirements.txt}, \texttt{requirements.lock.txt} \\
+Data generator, frozen data, task generator, tasks & \nolinkurl{06_Experiments/dataset/} \\
+Raw run records (one JSONL line per run, with full event traces) & \nolinkurl{06_Experiments/raw_results/{C1,C2,C2-H,C3}/} \\
+C3 calibration runs and fitted estimator & \nolinkurl{06_Experiments/raw_results/_calibration/}, \nolinkurl{06_Experiments/evaluation/c3_calibration.json} \\
+Model-selection runs & \nolinkurl{06_Experiments/raw_results/_smoke/C1/*select*}, \nolinkurl{06_Experiments/evaluation/kaggle_select/} \\
+Per-job logs and installed-package lists & \nolinkurl{06_Experiments/evaluation/kaggle_*/} \\
+Analysis script, tables, figures & \nolinkurl{06_Experiments/analysis/analyze.py}, \nolinkurl{analysis/tables/}, \nolinkurl{06_Experiments/figures/} \\
+Cloud execution scripts (Kaggle job builder) & \nolinkurl{05_Implementation/cloud/} \\
+Decision log (all design and protocol deviations) & \nolinkurl{00_Project_Management/decision_log.md} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\textbf{Reproducing the analysis.} Run the script \nolinkurl{06_Experiments/analysis/analyze.py} with the project's Python environment. It reads only the raw records and regenerates every table and figure in Section 7. The bootstrap uses seed 42.
+
+\textbf{Re-running the benchmark} needs one GPU with at least 15 GB of memory and Ollama with \texttt{qwen2.5:14b}. Set \nolinkurl{EXPERIMENT_PROVIDER=ollama}, \nolinkurl{EXPERIMENT_MODEL_ID=qwen2.5:14b} and \nolinkurl{TASK_TIMEOUT_S=300}, then:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  run the module \nolinkurl{config_3_adaptive_orchestration.calibrate} once;
+\item
+  for each repetition \emph{N}, run each configuration module with the options \texttt{-\/-split test -\/-reps 1 -\/-label repN}.
+\end{enumerate}
+
+The configuration modules are \nolinkurl{config_1_mcp_only.c1}, \nolinkurl{config_2_static_orchestration.c2}, \nolinkurl{config_2_static_orchestration.c2h} and \nolinkurl{config_3_adaptive_orchestration.c3}. Because LLM outputs are not bit-for-bit deterministic even at temperature 0, re-runs should reproduce the aggregate results, not every individual run.
+
+\begin{acks}
+This research was carried out at the Faculty of Sciences Semlalia, Cadi Ayyad University (Marrakech, Morocco), under the supervision of Prof. Mohamed Amine CHADI.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{paper}
+\end{document}

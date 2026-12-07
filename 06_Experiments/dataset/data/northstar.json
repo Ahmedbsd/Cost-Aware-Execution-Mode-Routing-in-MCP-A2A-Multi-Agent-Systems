@@ -1,0 +1,3016 @@
+{
+ "meta": {
+  "name": "NorthStar Retail (synthetic)",
+  "seed": 42,
+  "months": [
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06"
+  ],
+  "regions": [
+   "North",
+   "South",
+   "West"
+  ],
+  "warehouses": [
+   "WH-A",
+   "WH-B"
+  ],
+  "currency": "USD"
+ },
+ "products": [
+  {
+   "id": "P01",
+   "name": "Aurora Lamp",
+   "category": "Electronics",
+   "unit_price_usd": 261.18,
+   "unit_cost_usd": 120.14,
+   "supplier_id": "S1",
+   "reorder_level": 80
+  },
+  {
+   "id": "P02",
+   "name": "Breeze Fan",
+   "category": "Home",
+   "unit_price_usd": 109.28,
+   "unit_cost_usd": 55.28,
+   "supplier_id": "S2",
+   "reorder_level": 40
+  },
+  {
+   "id": "P03",
+   "name": "Cascade Kettle",
+   "category": "Outdoor",
+   "unit_price_usd": 275.53,
+   "unit_cost_usd": 222.32,
+   "supplier_id": "S3",
+   "reorder_level": 40
+  },
+  {
+   "id": "P04",
+   "name": "Drift Kayak",
+   "category": "Toys",
+   "unit_price_usd": 242.34,
+   "unit_cost_usd": 112.13,
+   "supplier_id": "S4",
+   "reorder_level": 40
+  },
+  {
+   "id": "P05",
+   "name": "Ember Grill",
+   "category": "Electronics",
+   "unit_price_usd": 99.18,
+   "unit_cost_usd": 64.68,
+   "supplier_id": "S5",
+   "reorder_level": 40
+  },
+  {
+   "id": "P06",
+   "name": "Falcon Drone",
+   "category": "Home",
+   "unit_price_usd": 231.08,
+   "unit_cost_usd": 170.17,
+   "supplier_id": "S1",
+   "reorder_level": 120
+  },
+  {
+   "id": "P07",
+   "name": "Glacier Cooler",
+   "category": "Outdoor",
+   "unit_price_usd": 176.52,
+   "unit_cost_usd": 111.15,
+   "supplier_id": "S2",
+   "reorder_level": 80
+  },
+  {
+   "id": "P08",
+   "name": "Harbor Tent",
+   "category": "Toys",
+   "unit_price_usd": 326.63,
+   "unit_cost_usd": 147.83,
+   "supplier_id": "S3",
+   "reorder_level": 60
+  },
+  {
+   "id": "P09",
+   "name": "Iris Speaker",
+   "category": "Electronics",
+   "unit_price_usd": 283.78,
+   "unit_cost_usd": 166.32,
+   "supplier_id": "S4",
+   "reorder_level": 60
+  },
+  {
+   "id": "P10",
+   "name": "Jade Planter",
+   "category": "Home",
+   "unit_price_usd": 97.9,
+   "unit_cost_usd": 73.95,
+   "supplier_id": "S5",
+   "reorder_level": 40
+  },
+  {
+   "id": "P11",
+   "name": "Kite Set",
+   "category": "Outdoor",
+   "unit_price_usd": 50.71,
+   "unit_cost_usd": 24.78,
+   "supplier_id": "S1",
+   "reorder_level": 80
+  },
+  {
+   "id": "P12",
+   "name": "Lumen Desk Light",
+   "category": "Toys",
+   "unit_price_usd": 247.43,
+   "unit_cost_usd": 191.23,
+   "supplier_id": "S2",
+   "reorder_level": 100
+  },
+  {
+   "id": "P13",
+   "name": "Meadow Chair",
+   "category": "Electronics",
+   "unit_price_usd": 221.45,
+   "unit_cost_usd": 185.85,
+   "supplier_id": "S3",
+   "reorder_level": 100
+  },
+  {
+   "id": "P14",
+   "name": "Nimbus Router",
+   "category": "Home",
+   "unit_price_usd": 45.34,
+   "unit_cost_usd": 25.72,
+   "supplier_id": "S4",
+   "reorder_level": 120
+  },
+  {
+   "id": "P15",
+   "name": "Orbit Puzzle",
+   "category": "Outdoor",
+   "unit_price_usd": 355.9,
+   "unit_cost_usd": 211.64,
+   "supplier_id": "S5",
+   "reorder_level": 60
+  },
+  {
+   "id": "P16",
+   "name": "Pioneer Backpack",
+   "category": "Toys",
+   "unit_price_usd": 286.26,
+   "unit_cost_usd": 134.06,
+   "supplier_id": "S1",
+   "reorder_level": 60
+  },
+  {
+   "id": "P17",
+   "name": "Quartz Clock",
+   "category": "Electronics",
+   "unit_price_usd": 312.63,
+   "unit_cost_usd": 263.89,
+   "supplier_id": "S2",
+   "reorder_level": 60
+  },
+  {
+   "id": "P18",
+   "name": "Ripple Blender",
+   "category": "Home",
+   "unit_price_usd": 348.6,
+   "unit_cost_usd": 209.87,
+   "supplier_id": "S3",
+   "reorder_level": 100
+  },
+  {
+   "id": "P19",
+   "name": "Summit Boots",
+   "category": "Outdoor",
+   "unit_price_usd": 259.74,
+   "unit_cost_usd": 154.79,
+   "supplier_id": "S4",
+   "reorder_level": 80
+  },
+  {
+   "id": "P20",
+   "name": "Tango Robot",
+   "category": "Toys",
+   "unit_price_usd": 151.78,
+   "unit_cost_usd": 108.99,
+   "supplier_id": "S5",
+   "reorder_level": 40
+  }
+ ],
+ "suppliers": [
+  {
+   "id": "S1",
+   "name": "Apex Components",
+   "country": "DE",
+   "lead_time_days": 14
+  },
+  {
+   "id": "S2",
+   "name": "Borealis Goods",
+   "country": "FR",
+   "lead_time_days": 21
+  },
+  {
+   "id": "S3",
+   "name": "Cobalt Trading",
+   "country": "IT",
+   "lead_time_days": 10
+  },
+  {
+   "id": "S4",
+   "name": "Delta Supply",
+   "country": "ES",
+   "lead_time_days": 18
+  },
+  {
+   "id": "S5",
+   "name": "Evergreen Wholesale",
+   "country": "NL",
+   "lead_time_days": 12
+  }
+ ],
+ "sales": [
+  {
+   "product_id": "P01",
+   "month": "2026-01",
+   "region": "North",
+   "units": 160,
+   "revenue_usd": 41788.8
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-01",
+   "region": "South",
+   "units": 48,
+   "revenue_usd": 12536.64
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-01",
+   "region": "West",
+   "units": 141,
+   "revenue_usd": 36826.38
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-02",
+   "region": "North",
+   "units": 67,
+   "revenue_usd": 17499.06
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-02",
+   "region": "South",
+   "units": 46,
+   "revenue_usd": 12014.28
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-02",
+   "region": "West",
+   "units": 123,
+   "revenue_usd": 32125.14
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-03",
+   "region": "North",
+   "units": 102,
+   "revenue_usd": 26640.36
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-03",
+   "region": "South",
+   "units": 74,
+   "revenue_usd": 19327.32
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-03",
+   "region": "West",
+   "units": 147,
+   "revenue_usd": 38393.46
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-04",
+   "region": "North",
+   "units": 61,
+   "revenue_usd": 15931.98
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-04",
+   "region": "South",
+   "units": 88,
+   "revenue_usd": 22983.84
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-04",
+   "region": "West",
+   "units": 19,
+   "revenue_usd": 4962.42
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-05",
+   "region": "North",
+   "units": 63,
+   "revenue_usd": 16454.34
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-05",
+   "region": "South",
+   "units": 13,
+   "revenue_usd": 3395.34
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-05",
+   "region": "West",
+   "units": 85,
+   "revenue_usd": 22200.3
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-06",
+   "region": "North",
+   "units": 107,
+   "revenue_usd": 27946.26
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-06",
+   "region": "South",
+   "units": 73,
+   "revenue_usd": 19066.14
+  },
+  {
+   "product_id": "P01",
+   "month": "2026-06",
+   "region": "West",
+   "units": 21,
+   "revenue_usd": 5484.78
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-01",
+   "region": "North",
+   "units": 59,
+   "revenue_usd": 6447.52
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-01",
+   "region": "South",
+   "units": 150,
+   "revenue_usd": 16392.0
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-01",
+   "region": "West",
+   "units": 85,
+   "revenue_usd": 9288.8
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-02",
+   "region": "North",
+   "units": 59,
+   "revenue_usd": 6447.52
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-02",
+   "region": "South",
+   "units": 132,
+   "revenue_usd": 14424.96
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-02",
+   "region": "West",
+   "units": 106,
+   "revenue_usd": 11583.68
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-03",
+   "region": "North",
+   "units": 122,
+   "revenue_usd": 13332.16
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-03",
+   "region": "South",
+   "units": 41,
+   "revenue_usd": 4480.48
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-03",
+   "region": "West",
+   "units": 72,
+   "revenue_usd": 7868.16
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-04",
+   "region": "North",
+   "units": 40,
+   "revenue_usd": 4371.2
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-04",
+   "region": "South",
+   "units": 68,
+   "revenue_usd": 7431.04
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-04",
+   "region": "West",
+   "units": 148,
+   "revenue_usd": 16173.44
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-05",
+   "region": "North",
+   "units": 142,
+   "revenue_usd": 15517.76
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-05",
+   "region": "South",
+   "units": 72,
+   "revenue_usd": 7868.16
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-05",
+   "region": "West",
+   "units": 154,
+   "revenue_usd": 16829.12
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-06",
+   "region": "North",
+   "units": 114,
+   "revenue_usd": 12457.92
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-06",
+   "region": "South",
+   "units": 154,
+   "revenue_usd": 16829.12
+  },
+  {
+   "product_id": "P02",
+   "month": "2026-06",
+   "region": "West",
+   "units": 107,
+   "revenue_usd": 11692.96
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-01",
+   "region": "North",
+   "units": 97,
+   "revenue_usd": 26726.41
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-01",
+   "region": "South",
+   "units": 61,
+   "revenue_usd": 16807.33
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-01",
+   "region": "West",
+   "units": 40,
+   "revenue_usd": 11021.2
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-02",
+   "region": "North",
+   "units": 135,
+   "revenue_usd": 37196.55
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-02",
+   "region": "South",
+   "units": 131,
+   "revenue_usd": 36094.43
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-02",
+   "region": "West",
+   "units": 28,
+   "revenue_usd": 7714.84
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-03",
+   "region": "North",
+   "units": 17,
+   "revenue_usd": 4684.01
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-03",
+   "region": "South",
+   "units": 33,
+   "revenue_usd": 9092.49
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-03",
+   "region": "West",
+   "units": 44,
+   "revenue_usd": 12123.32
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-04",
+   "region": "North",
+   "units": 45,
+   "revenue_usd": 12398.85
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-04",
+   "region": "South",
+   "units": 113,
+   "revenue_usd": 31134.89
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-04",
+   "region": "West",
+   "units": 157,
+   "revenue_usd": 43258.21
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-05",
+   "region": "North",
+   "units": 21,
+   "revenue_usd": 5786.13
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-05",
+   "region": "South",
+   "units": 103,
+   "revenue_usd": 28379.59
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-05",
+   "region": "West",
+   "units": 102,
+   "revenue_usd": 28104.06
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-06",
+   "region": "North",
+   "units": 157,
+   "revenue_usd": 43258.21
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-06",
+   "region": "South",
+   "units": 124,
+   "revenue_usd": 34165.72
+  },
+  {
+   "product_id": "P03",
+   "month": "2026-06",
+   "region": "West",
+   "units": 140,
+   "revenue_usd": 38574.2
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-01",
+   "region": "North",
+   "units": 69,
+   "revenue_usd": 16721.46
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-01",
+   "region": "South",
+   "units": 146,
+   "revenue_usd": 35381.64
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-01",
+   "region": "West",
+   "units": 7,
+   "revenue_usd": 1696.38
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-02",
+   "region": "North",
+   "units": 34,
+   "revenue_usd": 8239.56
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-02",
+   "region": "South",
+   "units": 142,
+   "revenue_usd": 34412.28
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-02",
+   "region": "West",
+   "units": 73,
+   "revenue_usd": 17690.82
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-03",
+   "region": "North",
+   "units": 92,
+   "revenue_usd": 22295.28
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-03",
+   "region": "South",
+   "units": 33,
+   "revenue_usd": 7997.22
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-03",
+   "region": "West",
+   "units": 80,
+   "revenue_usd": 19387.2
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-04",
+   "region": "North",
+   "units": 116,
+   "revenue_usd": 28111.44
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-04",
+   "region": "South",
+   "units": 45,
+   "revenue_usd": 10905.3
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-04",
+   "region": "West",
+   "units": 121,
+   "revenue_usd": 29323.14
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-05",
+   "region": "North",
+   "units": 5,
+   "revenue_usd": 1211.7
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-05",
+   "region": "South",
+   "units": 72,
+   "revenue_usd": 17448.48
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-05",
+   "region": "West",
+   "units": 133,
+   "revenue_usd": 32231.22
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-06",
+   "region": "North",
+   "units": 50,
+   "revenue_usd": 12117.0
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-06",
+   "region": "South",
+   "units": 134,
+   "revenue_usd": 32473.56
+  },
+  {
+   "product_id": "P04",
+   "month": "2026-06",
+   "region": "West",
+   "units": 32,
+   "revenue_usd": 7754.88
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-01",
+   "region": "North",
+   "units": 81,
+   "revenue_usd": 8033.58
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-01",
+   "region": "South",
+   "units": 134,
+   "revenue_usd": 13290.12
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-01",
+   "region": "West",
+   "units": 160,
+   "revenue_usd": 15868.8
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-02",
+   "region": "North",
+   "units": 55,
+   "revenue_usd": 5454.9
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-02",
+   "region": "South",
+   "units": 44,
+   "revenue_usd": 4363.92
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-02",
+   "region": "West",
+   "units": 100,
+   "revenue_usd": 9918.0
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-03",
+   "region": "North",
+   "units": 46,
+   "revenue_usd": 4562.28
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-03",
+   "region": "South",
+   "units": 143,
+   "revenue_usd": 14182.74
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-03",
+   "region": "West",
+   "units": 140,
+   "revenue_usd": 13885.2
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-04",
+   "region": "North",
+   "units": 5,
+   "revenue_usd": 495.9
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-04",
+   "region": "South",
+   "units": 158,
+   "revenue_usd": 15670.44
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-04",
+   "region": "West",
+   "units": 87,
+   "revenue_usd": 8628.66
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-05",
+   "region": "North",
+   "units": 130,
+   "revenue_usd": 12893.4
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-05",
+   "region": "South",
+   "units": 9,
+   "revenue_usd": 892.62
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-05",
+   "region": "West",
+   "units": 33,
+   "revenue_usd": 3272.94
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-06",
+   "region": "North",
+   "units": 97,
+   "revenue_usd": 9620.46
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-06",
+   "region": "South",
+   "units": 83,
+   "revenue_usd": 8231.94
+  },
+  {
+   "product_id": "P05",
+   "month": "2026-06",
+   "region": "West",
+   "units": 66,
+   "revenue_usd": 6545.88
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-01",
+   "region": "North",
+   "units": 19,
+   "revenue_usd": 4390.52
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-01",
+   "region": "South",
+   "units": 66,
+   "revenue_usd": 15251.28
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-01",
+   "region": "West",
+   "units": 150,
+   "revenue_usd": 34662.0
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-02",
+   "region": "North",
+   "units": 25,
+   "revenue_usd": 5777.0
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-02",
+   "region": "South",
+   "units": 26,
+   "revenue_usd": 6008.08
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-02",
+   "region": "West",
+   "units": 129,
+   "revenue_usd": 29809.32
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-03",
+   "region": "North",
+   "units": 22,
+   "revenue_usd": 5083.76
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-03",
+   "region": "South",
+   "units": 141,
+   "revenue_usd": 32582.28
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-03",
+   "region": "West",
+   "units": 37,
+   "revenue_usd": 8549.96
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-04",
+   "region": "North",
+   "units": 37,
+   "revenue_usd": 8549.96
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-04",
+   "region": "South",
+   "units": 126,
+   "revenue_usd": 29116.08
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-04",
+   "region": "West",
+   "units": 145,
+   "revenue_usd": 33506.6
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-05",
+   "region": "North",
+   "units": 47,
+   "revenue_usd": 10860.76
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-05",
+   "region": "South",
+   "units": 72,
+   "revenue_usd": 16637.76
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-05",
+   "region": "West",
+   "units": 140,
+   "revenue_usd": 32351.2
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-06",
+   "region": "North",
+   "units": 160,
+   "revenue_usd": 36972.8
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-06",
+   "region": "South",
+   "units": 113,
+   "revenue_usd": 26112.04
+  },
+  {
+   "product_id": "P06",
+   "month": "2026-06",
+   "region": "West",
+   "units": 59,
+   "revenue_usd": 13633.72
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-01",
+   "region": "North",
+   "units": 143,
+   "revenue_usd": 25242.36
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-01",
+   "region": "South",
+   "units": 56,
+   "revenue_usd": 9885.12
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-01",
+   "region": "West",
+   "units": 84,
+   "revenue_usd": 14827.68
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-02",
+   "region": "North",
+   "units": 107,
+   "revenue_usd": 18887.64
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-02",
+   "region": "South",
+   "units": 100,
+   "revenue_usd": 17652.0
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-02",
+   "region": "West",
+   "units": 117,
+   "revenue_usd": 20652.84
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-03",
+   "region": "North",
+   "units": 137,
+   "revenue_usd": 24183.24
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-03",
+   "region": "South",
+   "units": 120,
+   "revenue_usd": 21182.4
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-03",
+   "region": "West",
+   "units": 35,
+   "revenue_usd": 6178.2
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-04",
+   "region": "North",
+   "units": 68,
+   "revenue_usd": 12003.36
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-04",
+   "region": "South",
+   "units": 62,
+   "revenue_usd": 10944.24
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-04",
+   "region": "West",
+   "units": 21,
+   "revenue_usd": 3706.92
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-05",
+   "region": "North",
+   "units": 91,
+   "revenue_usd": 16063.32
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-05",
+   "region": "South",
+   "units": 10,
+   "revenue_usd": 1765.2
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-05",
+   "region": "West",
+   "units": 155,
+   "revenue_usd": 27360.6
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-06",
+   "region": "North",
+   "units": 146,
+   "revenue_usd": 25771.92
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-06",
+   "region": "South",
+   "units": 63,
+   "revenue_usd": 11120.76
+  },
+  {
+   "product_id": "P07",
+   "month": "2026-06",
+   "region": "West",
+   "units": 155,
+   "revenue_usd": 27360.6
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-01",
+   "region": "North",
+   "units": 61,
+   "revenue_usd": 19924.43
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-01",
+   "region": "South",
+   "units": 6,
+   "revenue_usd": 1959.78
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-01",
+   "region": "West",
+   "units": 23,
+   "revenue_usd": 7512.49
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-02",
+   "region": "North",
+   "units": 20,
+   "revenue_usd": 6532.6
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-02",
+   "region": "South",
+   "units": 63,
+   "revenue_usd": 20577.69
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-02",
+   "region": "West",
+   "units": 22,
+   "revenue_usd": 7185.86
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-03",
+   "region": "North",
+   "units": 13,
+   "revenue_usd": 4246.19
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-03",
+   "region": "South",
+   "units": 89,
+   "revenue_usd": 29070.07
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-03",
+   "region": "West",
+   "units": 23,
+   "revenue_usd": 7512.49
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-04",
+   "region": "North",
+   "units": 136,
+   "revenue_usd": 44421.68
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-04",
+   "region": "South",
+   "units": 65,
+   "revenue_usd": 21230.95
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-04",
+   "region": "West",
+   "units": 76,
+   "revenue_usd": 24823.88
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-05",
+   "region": "North",
+   "units": 129,
+   "revenue_usd": 42135.27
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-05",
+   "region": "South",
+   "units": 59,
+   "revenue_usd": 19271.17
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-05",
+   "region": "West",
+   "units": 143,
+   "revenue_usd": 46708.09
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-06",
+   "region": "North",
+   "units": 38,
+   "revenue_usd": 12411.94
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-06",
+   "region": "South",
+   "units": 151,
+   "revenue_usd": 49321.13
+  },
+  {
+   "product_id": "P08",
+   "month": "2026-06",
+   "region": "West",
+   "units": 152,
+   "revenue_usd": 49647.76
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-01",
+   "region": "North",
+   "units": 126,
+   "revenue_usd": 35756.28
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-01",
+   "region": "South",
+   "units": 67,
+   "revenue_usd": 19013.26
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-01",
+   "region": "West",
+   "units": 126,
+   "revenue_usd": 35756.28
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-02",
+   "region": "North",
+   "units": 109,
+   "revenue_usd": 30932.02
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-02",
+   "region": "South",
+   "units": 53,
+   "revenue_usd": 15040.34
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-02",
+   "region": "West",
+   "units": 29,
+   "revenue_usd": 8229.62
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-03",
+   "region": "North",
+   "units": 29,
+   "revenue_usd": 8229.62
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-03",
+   "region": "South",
+   "units": 115,
+   "revenue_usd": 32634.7
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-03",
+   "region": "West",
+   "units": 95,
+   "revenue_usd": 26959.1
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-04",
+   "region": "North",
+   "units": 113,
+   "revenue_usd": 32067.14
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-04",
+   "region": "South",
+   "units": 110,
+   "revenue_usd": 31215.8
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-04",
+   "region": "West",
+   "units": 124,
+   "revenue_usd": 35188.72
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-05",
+   "region": "North",
+   "units": 18,
+   "revenue_usd": 5108.04
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-05",
+   "region": "South",
+   "units": 30,
+   "revenue_usd": 8513.4
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-05",
+   "region": "West",
+   "units": 20,
+   "revenue_usd": 5675.6
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-06",
+   "region": "North",
+   "units": 108,
+   "revenue_usd": 30648.24
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-06",
+   "region": "South",
+   "units": 91,
+   "revenue_usd": 25823.98
+  },
+  {
+   "product_id": "P09",
+   "month": "2026-06",
+   "region": "West",
+   "units": 32,
+   "revenue_usd": 9080.96
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-01",
+   "region": "North",
+   "units": 68,
+   "revenue_usd": 6657.2
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-01",
+   "region": "South",
+   "units": 54,
+   "revenue_usd": 5286.6
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-01",
+   "region": "West",
+   "units": 53,
+   "revenue_usd": 5188.7
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-02",
+   "region": "North",
+   "units": 142,
+   "revenue_usd": 13901.8
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-02",
+   "region": "South",
+   "units": 119,
+   "revenue_usd": 11650.1
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-02",
+   "region": "West",
+   "units": 40,
+   "revenue_usd": 3916.0
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-03",
+   "region": "North",
+   "units": 113,
+   "revenue_usd": 11062.7
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-03",
+   "region": "South",
+   "units": 51,
+   "revenue_usd": 4992.9
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-03",
+   "region": "West",
+   "units": 76,
+   "revenue_usd": 7440.4
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-04",
+   "region": "North",
+   "units": 123,
+   "revenue_usd": 12041.7
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-04",
+   "region": "South",
+   "units": 68,
+   "revenue_usd": 6657.2
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-04",
+   "region": "West",
+   "units": 24,
+   "revenue_usd": 2349.6
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-05",
+   "region": "North",
+   "units": 118,
+   "revenue_usd": 11552.2
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-05",
+   "region": "South",
+   "units": 145,
+   "revenue_usd": 14195.5
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-05",
+   "region": "West",
+   "units": 30,
+   "revenue_usd": 2937.0
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-06",
+   "region": "North",
+   "units": 17,
+   "revenue_usd": 1664.3
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-06",
+   "region": "South",
+   "units": 143,
+   "revenue_usd": 13999.7
+  },
+  {
+   "product_id": "P10",
+   "month": "2026-06",
+   "region": "West",
+   "units": 8,
+   "revenue_usd": 783.2
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-01",
+   "region": "North",
+   "units": 28,
+   "revenue_usd": 1419.88
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-01",
+   "region": "South",
+   "units": 65,
+   "revenue_usd": 3296.15
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-01",
+   "region": "West",
+   "units": 47,
+   "revenue_usd": 2383.37
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-02",
+   "region": "North",
+   "units": 109,
+   "revenue_usd": 5527.39
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-02",
+   "region": "South",
+   "units": 129,
+   "revenue_usd": 6541.59
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-02",
+   "region": "West",
+   "units": 128,
+   "revenue_usd": 6490.88
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-03",
+   "region": "North",
+   "units": 59,
+   "revenue_usd": 2991.89
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-03",
+   "region": "South",
+   "units": 107,
+   "revenue_usd": 5425.97
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-03",
+   "region": "West",
+   "units": 20,
+   "revenue_usd": 1014.2
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-04",
+   "region": "North",
+   "units": 47,
+   "revenue_usd": 2383.37
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-04",
+   "region": "South",
+   "units": 102,
+   "revenue_usd": 5172.42
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-04",
+   "region": "West",
+   "units": 5,
+   "revenue_usd": 253.55
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-05",
+   "region": "North",
+   "units": 104,
+   "revenue_usd": 5273.84
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-05",
+   "region": "South",
+   "units": 72,
+   "revenue_usd": 3651.12
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-05",
+   "region": "West",
+   "units": 121,
+   "revenue_usd": 6135.91
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-06",
+   "region": "North",
+   "units": 78,
+   "revenue_usd": 3955.38
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-06",
+   "region": "South",
+   "units": 113,
+   "revenue_usd": 5730.23
+  },
+  {
+   "product_id": "P11",
+   "month": "2026-06",
+   "region": "West",
+   "units": 147,
+   "revenue_usd": 7454.37
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-01",
+   "region": "North",
+   "units": 129,
+   "revenue_usd": 31918.47
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-01",
+   "region": "South",
+   "units": 44,
+   "revenue_usd": 10886.92
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-01",
+   "region": "West",
+   "units": 53,
+   "revenue_usd": 13113.79
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-02",
+   "region": "North",
+   "units": 80,
+   "revenue_usd": 19794.4
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-02",
+   "region": "South",
+   "units": 60,
+   "revenue_usd": 14845.8
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-02",
+   "region": "West",
+   "units": 19,
+   "revenue_usd": 4701.17
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-03",
+   "region": "North",
+   "units": 153,
+   "revenue_usd": 37856.79
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-03",
+   "region": "South",
+   "units": 143,
+   "revenue_usd": 35382.49
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-03",
+   "region": "West",
+   "units": 20,
+   "revenue_usd": 4948.6
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-04",
+   "region": "North",
+   "units": 85,
+   "revenue_usd": 21031.55
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-04",
+   "region": "South",
+   "units": 19,
+   "revenue_usd": 4701.17
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-04",
+   "region": "West",
+   "units": 17,
+   "revenue_usd": 4206.31
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-05",
+   "region": "North",
+   "units": 154,
+   "revenue_usd": 38104.22
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-05",
+   "region": "South",
+   "units": 127,
+   "revenue_usd": 31423.61
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-05",
+   "region": "West",
+   "units": 133,
+   "revenue_usd": 32908.19
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-06",
+   "region": "North",
+   "units": 140,
+   "revenue_usd": 34640.2
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-06",
+   "region": "South",
+   "units": 45,
+   "revenue_usd": 11134.35
+  },
+  {
+   "product_id": "P12",
+   "month": "2026-06",
+   "region": "West",
+   "units": 19,
+   "revenue_usd": 4701.17
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-01",
+   "region": "North",
+   "units": 135,
+   "revenue_usd": 29895.75
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-01",
+   "region": "South",
+   "units": 25,
+   "revenue_usd": 5536.25
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-01",
+   "region": "West",
+   "units": 52,
+   "revenue_usd": 11515.4
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-02",
+   "region": "North",
+   "units": 22,
+   "revenue_usd": 4871.9
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-02",
+   "region": "South",
+   "units": 157,
+   "revenue_usd": 34767.65
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-02",
+   "region": "West",
+   "units": 22,
+   "revenue_usd": 4871.9
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-03",
+   "region": "North",
+   "units": 65,
+   "revenue_usd": 14394.25
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-03",
+   "region": "South",
+   "units": 108,
+   "revenue_usd": 23916.6
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-03",
+   "region": "West",
+   "units": 35,
+   "revenue_usd": 7750.75
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-04",
+   "region": "North",
+   "units": 150,
+   "revenue_usd": 33217.5
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-04",
+   "region": "South",
+   "units": 68,
+   "revenue_usd": 15058.6
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-04",
+   "region": "West",
+   "units": 153,
+   "revenue_usd": 33881.85
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-05",
+   "region": "North",
+   "units": 157,
+   "revenue_usd": 34767.65
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-05",
+   "region": "South",
+   "units": 15,
+   "revenue_usd": 3321.75
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-05",
+   "region": "West",
+   "units": 25,
+   "revenue_usd": 5536.25
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-06",
+   "region": "North",
+   "units": 112,
+   "revenue_usd": 24802.4
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-06",
+   "region": "South",
+   "units": 154,
+   "revenue_usd": 34103.3
+  },
+  {
+   "product_id": "P13",
+   "month": "2026-06",
+   "region": "West",
+   "units": 149,
+   "revenue_usd": 32996.05
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-01",
+   "region": "North",
+   "units": 138,
+   "revenue_usd": 6256.92
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-01",
+   "region": "South",
+   "units": 85,
+   "revenue_usd": 3853.9
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-01",
+   "region": "West",
+   "units": 71,
+   "revenue_usd": 3219.14
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-02",
+   "region": "North",
+   "units": 57,
+   "revenue_usd": 2584.38
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-02",
+   "region": "South",
+   "units": 85,
+   "revenue_usd": 3853.9
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-02",
+   "region": "West",
+   "units": 66,
+   "revenue_usd": 2992.44
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-03",
+   "region": "North",
+   "units": 72,
+   "revenue_usd": 3264.48
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-03",
+   "region": "South",
+   "units": 106,
+   "revenue_usd": 4806.04
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-03",
+   "region": "West",
+   "units": 38,
+   "revenue_usd": 1722.92
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-04",
+   "region": "North",
+   "units": 81,
+   "revenue_usd": 3672.54
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-04",
+   "region": "South",
+   "units": 122,
+   "revenue_usd": 5531.48
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-04",
+   "region": "West",
+   "units": 85,
+   "revenue_usd": 3853.9
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-05",
+   "region": "North",
+   "units": 23,
+   "revenue_usd": 1042.82
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-05",
+   "region": "South",
+   "units": 7,
+   "revenue_usd": 317.38
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-05",
+   "region": "West",
+   "units": 122,
+   "revenue_usd": 5531.48
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-06",
+   "region": "North",
+   "units": 149,
+   "revenue_usd": 6755.66
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-06",
+   "region": "South",
+   "units": 30,
+   "revenue_usd": 1360.2
+  },
+  {
+   "product_id": "P14",
+   "month": "2026-06",
+   "region": "West",
+   "units": 23,
+   "revenue_usd": 1042.82
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-01",
+   "region": "North",
+   "units": 142,
+   "revenue_usd": 50537.8
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-01",
+   "region": "South",
+   "units": 59,
+   "revenue_usd": 20998.1
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-01",
+   "region": "West",
+   "units": 134,
+   "revenue_usd": 47690.6
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-02",
+   "region": "North",
+   "units": 72,
+   "revenue_usd": 25624.8
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-02",
+   "region": "South",
+   "units": 38,
+   "revenue_usd": 13524.2
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-02",
+   "region": "West",
+   "units": 94,
+   "revenue_usd": 33454.6
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-03",
+   "region": "North",
+   "units": 22,
+   "revenue_usd": 7829.8
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-03",
+   "region": "South",
+   "units": 67,
+   "revenue_usd": 23845.3
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-03",
+   "region": "West",
+   "units": 99,
+   "revenue_usd": 35234.1
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-04",
+   "region": "North",
+   "units": 77,
+   "revenue_usd": 27404.3
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-04",
+   "region": "South",
+   "units": 45,
+   "revenue_usd": 16015.5
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-04",
+   "region": "West",
+   "units": 117,
+   "revenue_usd": 41640.3
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-05",
+   "region": "North",
+   "units": 144,
+   "revenue_usd": 51249.6
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-05",
+   "region": "South",
+   "units": 82,
+   "revenue_usd": 29183.8
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-05",
+   "region": "West",
+   "units": 140,
+   "revenue_usd": 49826.0
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-06",
+   "region": "North",
+   "units": 7,
+   "revenue_usd": 2491.3
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-06",
+   "region": "South",
+   "units": 146,
+   "revenue_usd": 51961.4
+  },
+  {
+   "product_id": "P15",
+   "month": "2026-06",
+   "region": "West",
+   "units": 81,
+   "revenue_usd": 28827.9
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-01",
+   "region": "North",
+   "units": 31,
+   "revenue_usd": 8874.06
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-01",
+   "region": "South",
+   "units": 39,
+   "revenue_usd": 11164.14
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-01",
+   "region": "West",
+   "units": 72,
+   "revenue_usd": 20610.72
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-02",
+   "region": "North",
+   "units": 34,
+   "revenue_usd": 9732.84
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-02",
+   "region": "South",
+   "units": 32,
+   "revenue_usd": 9160.32
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-02",
+   "region": "West",
+   "units": 146,
+   "revenue_usd": 41793.96
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-03",
+   "region": "North",
+   "units": 44,
+   "revenue_usd": 12595.44
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-03",
+   "region": "South",
+   "units": 74,
+   "revenue_usd": 21183.24
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-03",
+   "region": "West",
+   "units": 77,
+   "revenue_usd": 22042.02
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-04",
+   "region": "North",
+   "units": 159,
+   "revenue_usd": 45515.34
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-04",
+   "region": "South",
+   "units": 58,
+   "revenue_usd": 16603.08
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-04",
+   "region": "West",
+   "units": 92,
+   "revenue_usd": 26335.92
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-05",
+   "region": "North",
+   "units": 57,
+   "revenue_usd": 16316.82
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-05",
+   "region": "South",
+   "units": 72,
+   "revenue_usd": 20610.72
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-05",
+   "region": "West",
+   "units": 134,
+   "revenue_usd": 38358.84
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-06",
+   "region": "North",
+   "units": 130,
+   "revenue_usd": 37213.8
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-06",
+   "region": "South",
+   "units": 69,
+   "revenue_usd": 19751.94
+  },
+  {
+   "product_id": "P16",
+   "month": "2026-06",
+   "region": "West",
+   "units": 18,
+   "revenue_usd": 5152.68
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-01",
+   "region": "North",
+   "units": 28,
+   "revenue_usd": 8753.64
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-01",
+   "region": "South",
+   "units": 113,
+   "revenue_usd": 35327.19
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-01",
+   "region": "West",
+   "units": 75,
+   "revenue_usd": 23447.25
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-02",
+   "region": "North",
+   "units": 16,
+   "revenue_usd": 5002.08
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-02",
+   "region": "South",
+   "units": 5,
+   "revenue_usd": 1563.15
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-02",
+   "region": "West",
+   "units": 90,
+   "revenue_usd": 28136.7
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-03",
+   "region": "North",
+   "units": 38,
+   "revenue_usd": 11879.94
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-03",
+   "region": "South",
+   "units": 72,
+   "revenue_usd": 22509.36
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-03",
+   "region": "West",
+   "units": 46,
+   "revenue_usd": 14380.98
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-04",
+   "region": "North",
+   "units": 118,
+   "revenue_usd": 36890.34
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-04",
+   "region": "South",
+   "units": 146,
+   "revenue_usd": 45643.98
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-04",
+   "region": "West",
+   "units": 114,
+   "revenue_usd": 35639.82
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-05",
+   "region": "North",
+   "units": 148,
+   "revenue_usd": 46269.24
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-05",
+   "region": "South",
+   "units": 7,
+   "revenue_usd": 2188.41
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-05",
+   "region": "West",
+   "units": 33,
+   "revenue_usd": 10316.79
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-06",
+   "region": "North",
+   "units": 24,
+   "revenue_usd": 7503.12
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-06",
+   "region": "South",
+   "units": 43,
+   "revenue_usd": 13443.09
+  },
+  {
+   "product_id": "P17",
+   "month": "2026-06",
+   "region": "West",
+   "units": 144,
+   "revenue_usd": 45018.72
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-01",
+   "region": "North",
+   "units": 14,
+   "revenue_usd": 4880.4
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-01",
+   "region": "South",
+   "units": 99,
+   "revenue_usd": 34511.4
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-01",
+   "region": "West",
+   "units": 154,
+   "revenue_usd": 53684.4
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-02",
+   "region": "North",
+   "units": 146,
+   "revenue_usd": 50895.6
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-02",
+   "region": "South",
+   "units": 42,
+   "revenue_usd": 14641.2
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-02",
+   "region": "West",
+   "units": 115,
+   "revenue_usd": 40089.0
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-03",
+   "region": "North",
+   "units": 37,
+   "revenue_usd": 12898.2
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-03",
+   "region": "South",
+   "units": 15,
+   "revenue_usd": 5229.0
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-03",
+   "region": "West",
+   "units": 83,
+   "revenue_usd": 28933.8
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-04",
+   "region": "North",
+   "units": 98,
+   "revenue_usd": 34162.8
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-04",
+   "region": "South",
+   "units": 15,
+   "revenue_usd": 5229.0
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-04",
+   "region": "West",
+   "units": 96,
+   "revenue_usd": 33465.6
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-05",
+   "region": "North",
+   "units": 58,
+   "revenue_usd": 20218.8
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-05",
+   "region": "South",
+   "units": 68,
+   "revenue_usd": 23704.8
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-05",
+   "region": "West",
+   "units": 31,
+   "revenue_usd": 10806.6
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-06",
+   "region": "North",
+   "units": 95,
+   "revenue_usd": 33117.0
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-06",
+   "region": "South",
+   "units": 148,
+   "revenue_usd": 51592.8
+  },
+  {
+   "product_id": "P18",
+   "month": "2026-06",
+   "region": "West",
+   "units": 109,
+   "revenue_usd": 37997.4
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-01",
+   "region": "North",
+   "units": 44,
+   "revenue_usd": 11428.56
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-01",
+   "region": "South",
+   "units": 65,
+   "revenue_usd": 16883.1
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-01",
+   "region": "West",
+   "units": 46,
+   "revenue_usd": 11948.04
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-02",
+   "region": "North",
+   "units": 50,
+   "revenue_usd": 12987.0
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-02",
+   "region": "South",
+   "units": 110,
+   "revenue_usd": 28571.4
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-02",
+   "region": "West",
+   "units": 11,
+   "revenue_usd": 2857.14
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-03",
+   "region": "North",
+   "units": 50,
+   "revenue_usd": 12987.0
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-03",
+   "region": "South",
+   "units": 90,
+   "revenue_usd": 23376.6
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-03",
+   "region": "West",
+   "units": 110,
+   "revenue_usd": 28571.4
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-04",
+   "region": "North",
+   "units": 68,
+   "revenue_usd": 17662.32
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-04",
+   "region": "South",
+   "units": 73,
+   "revenue_usd": 18961.02
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-04",
+   "region": "West",
+   "units": 45,
+   "revenue_usd": 11688.3
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-05",
+   "region": "North",
+   "units": 32,
+   "revenue_usd": 8311.68
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-05",
+   "region": "South",
+   "units": 102,
+   "revenue_usd": 26493.48
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-05",
+   "region": "West",
+   "units": 14,
+   "revenue_usd": 3636.36
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-06",
+   "region": "North",
+   "units": 125,
+   "revenue_usd": 32467.5
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-06",
+   "region": "South",
+   "units": 61,
+   "revenue_usd": 15844.14
+  },
+  {
+   "product_id": "P19",
+   "month": "2026-06",
+   "region": "West",
+   "units": 56,
+   "revenue_usd": 14545.44
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-01",
+   "region": "North",
+   "units": 122,
+   "revenue_usd": 18517.16
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-01",
+   "region": "South",
+   "units": 94,
+   "revenue_usd": 14267.32
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-01",
+   "region": "West",
+   "units": 83,
+   "revenue_usd": 12597.74
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-02",
+   "region": "North",
+   "units": 63,
+   "revenue_usd": 9562.14
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-02",
+   "region": "South",
+   "units": 62,
+   "revenue_usd": 9410.36
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-02",
+   "region": "West",
+   "units": 11,
+   "revenue_usd": 1669.58
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-03",
+   "region": "North",
+   "units": 54,
+   "revenue_usd": 8196.12
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-03",
+   "region": "South",
+   "units": 107,
+   "revenue_usd": 16240.46
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-03",
+   "region": "West",
+   "units": 89,
+   "revenue_usd": 13508.42
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-04",
+   "region": "North",
+   "units": 76,
+   "revenue_usd": 11535.28
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-04",
+   "region": "South",
+   "units": 22,
+   "revenue_usd": 3339.16
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-04",
+   "region": "West",
+   "units": 76,
+   "revenue_usd": 11535.28
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-05",
+   "region": "North",
+   "units": 94,
+   "revenue_usd": 14267.32
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-05",
+   "region": "South",
+   "units": 135,
+   "revenue_usd": 20490.3
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-05",
+   "region": "West",
+   "units": 107,
+   "revenue_usd": 16240.46
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-06",
+   "region": "North",
+   "units": 142,
+   "revenue_usd": 21552.76
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-06",
+   "region": "South",
+   "units": 89,
+   "revenue_usd": 13508.42
+  },
+  {
+   "product_id": "P20",
+   "month": "2026-06",
+   "region": "West",
+   "units": 12,
+   "revenue_usd": 1821.36
+  }
+ ],
+ "stock": [
+  {
+   "product_id": "P01",
+   "warehouse": "WH-A",
+   "units": 14
+  },
+  {
+   "product_id": "P01",
+   "warehouse": "WH-B",
+   "units": 33
+  },
+  {
+   "product_id": "P02",
+   "warehouse": "WH-A",
+   "units": 22
+  },
+  {
+   "product_id": "P02",
+   "warehouse": "WH-B",
+   "units": 74
+  },
+  {
+   "product_id": "P03",
+   "warehouse": "WH-A",
+   "units": 33
+  },
+  {
+   "product_id": "P03",
+   "warehouse": "WH-B",
+   "units": 4
+  },
+  {
+   "product_id": "P04",
+   "warehouse": "WH-A",
+   "units": 13
+  },
+  {
+   "product_id": "P04",
+   "warehouse": "WH-B",
+   "units": 76
+  },
+  {
+   "product_id": "P05",
+   "warehouse": "WH-A",
+   "units": 55
+  },
+  {
+   "product_id": "P05",
+   "warehouse": "WH-B",
+   "units": 44
+  },
+  {
+   "product_id": "P06",
+   "warehouse": "WH-A",
+   "units": 40
+  },
+  {
+   "product_id": "P06",
+   "warehouse": "WH-B",
+   "units": 55
+  },
+  {
+   "product_id": "P07",
+   "warehouse": "WH-A",
+   "units": 77
+  },
+  {
+   "product_id": "P07",
+   "warehouse": "WH-B",
+   "units": 65
+  },
+  {
+   "product_id": "P08",
+   "warehouse": "WH-A",
+   "units": 14
+  },
+  {
+   "product_id": "P08",
+   "warehouse": "WH-B",
+   "units": 49
+  },
+  {
+   "product_id": "P09",
+   "warehouse": "WH-A",
+   "units": 73
+  },
+  {
+   "product_id": "P09",
+   "warehouse": "WH-B",
+   "units": 24
+  },
+  {
+   "product_id": "P10",
+   "warehouse": "WH-A",
+   "units": 32
+  },
+  {
+   "product_id": "P10",
+   "warehouse": "WH-B",
+   "units": 5
+  },
+  {
+   "product_id": "P11",
+   "warehouse": "WH-A",
+   "units": 90
+  },
+  {
+   "product_id": "P11",
+   "warehouse": "WH-B",
+   "units": 55
+  },
+  {
+   "product_id": "P12",
+   "warehouse": "WH-A",
+   "units": 0
+  },
+  {
+   "product_id": "P12",
+   "warehouse": "WH-B",
+   "units": 66
+  },
+  {
+   "product_id": "P13",
+   "warehouse": "WH-A",
+   "units": 68
+  },
+  {
+   "product_id": "P13",
+   "warehouse": "WH-B",
+   "units": 87
+  },
+  {
+   "product_id": "P14",
+   "warehouse": "WH-A",
+   "units": 85
+  },
+  {
+   "product_id": "P14",
+   "warehouse": "WH-B",
+   "units": 25
+  },
+  {
+   "product_id": "P15",
+   "warehouse": "WH-A",
+   "units": 46
+  },
+  {
+   "product_id": "P15",
+   "warehouse": "WH-B",
+   "units": 55
+  },
+  {
+   "product_id": "P16",
+   "warehouse": "WH-A",
+   "units": 8
+  },
+  {
+   "product_id": "P16",
+   "warehouse": "WH-B",
+   "units": 85
+  },
+  {
+   "product_id": "P17",
+   "warehouse": "WH-A",
+   "units": 42
+  },
+  {
+   "product_id": "P17",
+   "warehouse": "WH-B",
+   "units": 79
+  },
+  {
+   "product_id": "P18",
+   "warehouse": "WH-A",
+   "units": 40
+  },
+  {
+   "product_id": "P18",
+   "warehouse": "WH-B",
+   "units": 84
+  },
+  {
+   "product_id": "P19",
+   "warehouse": "WH-A",
+   "units": 15
+  },
+  {
+   "product_id": "P19",
+   "warehouse": "WH-B",
+   "units": 38
+  },
+  {
+   "product_id": "P20",
+   "warehouse": "WH-A",
+   "units": 64
+  },
+  {
+   "product_id": "P20",
+   "warehouse": "WH-B",
+   "units": 39
+  }
+ ],
+ "fx_rates": {
+  "USD_EUR": 0.92,
+  "EUR_USD": 1.087,
+  "USD_GBP": 0.79,
+  "GBP_USD": 1.266
+ },
+ "budgets": {
+  "Operations": {
+   "annual_eur": 250000,
+   "spent_eur": 210020.36
+  },
+  "Marketing": {
+   "annual_eur": 120000,
+   "spent_eur": 62832.8
+  }
+ },
+ "policies": [
+  {
+   "id": "POL-01",
+   "title": "Reorder policy",
+   "text": "A product must be reordered when its total stock across all warehouses is strictly below its reorder level. The reorder quantity is two times the reorder level minus the current total stock."
+  },
+  {
+   "id": "POL-02",
+   "title": "Gross margin definition",
+   "text": "Gross margin percentage for a product and month = (revenue - units sold x unit cost) / revenue x 100. Revenue and unit cost are expressed in USD."
+  },
+  {
+   "id": "POL-03",
+   "title": "Supplier payments",
+   "text": "All supplier purchase orders are paid in EUR. The cost of a purchase order is the reorder quantity multiplied by the unit cost in USD, converted to EUR with the official rate table."
+  },
+  {
+   "id": "POL-04",
+   "title": "Margin review rule",
+   "text": "A product is flagged for price review in a month when its gross margin percentage is below 25."
+  },
+  {
+   "id": "POL-05",
+   "title": "Regional bonus rule",
+   "text": "A region qualifies for the monthly sales bonus when its total revenue in that month exceeds 120000 USD."
+  },
+  {
+   "id": "POL-06",
+   "title": "Restock budget rule",
+   "text": "Purchase orders are charged to the Operations department. A set of purchase orders is approved only if its total cost in EUR does not exceed the Operations budget remaining in EUR."
+  }
+ ],
+ "glossary": {
+  "reorder level": "Minimum total stock below which a product must be reordered (see POL-01).",
+  "gross margin": "Share of revenue left after subtracting the cost of the units sold (see POL-02).",
+  "purchase order": "An order sent to a supplier to restock a product (see POL-03).",
+  "price review": "A pricing check triggered by a low gross margin (see POL-04)."
+ }
+}
